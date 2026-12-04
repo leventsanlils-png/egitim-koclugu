@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="app-version" content="2026-12-04.4">
+<meta name="app-version" content="2026-12-04.6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eğitim Koçluğu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,6 +73,11 @@ body.locked #login{display:flex}
 .lbox{width:min(100%,400px);background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 12px 40px rgba(29,36,64,.15)}
 .lbox h1{font-size:30px;margin:10px 0 4px}.lbox .err{color:#d6284c;font-weight:800;min-height:1.4em;margin:8px 0 0}
 .lbox label{display:block;margin-top:12px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.role{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:96px;padding:12px;border-radius:16px;background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left}
+.role svg{width:26px;height:26px}.role b{font-family:Fredoka;font-size:17px}.role small{font-size:12px;font-weight:700;color:var(--mute)}
+.role.on[data-role=ogr]{border-color:#2f6fd6;background:#2f6fd6;color:#fff}.role.on[data-role=koc]{border-color:#1d2440;background:#1d2440;color:#fff}.role.on small{color:#fff;opacity:.85}
+#login.koc #lUserWrap{display:none}
 body[data-role=ogr] .coach{display:none!important}
 .who{font-size:13px;font-weight:800;color:var(--mute)}
 .cred{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:16px;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0}
@@ -82,8 +87,12 @@ body[data-role=ogr] .coach{display:none!important}
   <form class="lbox" id="lForm" autocomplete="on">
     <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="30" height="33" rx="6" fill="#ff5a7a"/><rect x="9" y="8" width="22" height="25" rx="3" fill="#fff"/><path d="M13 16h14M13 21h14M13 26h9" stroke="#2f6fd6" stroke-width="2.5" stroke-linecap="round"/></svg>
     <h1>Eğitim Koçluğu</h1>
-    <p class="muted" style="margin:0">Öğrenci: koçunun verdiği kullanıcı adı ve şifreyle gir. Yönetici: koç hesabınla gir.</p>
-    <label class="f">Kullanıcı adı<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <p class="muted" style="margin:0">Nasıl giriş yapmak istiyorsun?</p>
+    <div class="roles" role="tablist">
+      <button type="button" class="role on" data-role="ogr" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><b>Öğrenci girişi</b><small>Kullanıcı adı ve şifre</small></button>
+      <button type="button" class="role" data-role="koc" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><b>Yönetici girişi</b><small>Koç / öğretmen</small></button>
+    </div>
+    <label class="f" id="lUserWrap">Kullanıcı adı<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f">Şifre<input id="lPass" type="password" autocomplete="current-password" required></label>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="lShow"> <span class="muted">Şifreyi göster</span></label>
     <p class="err" id="lErr" role="alert"></p>
@@ -735,8 +744,11 @@ const flushNow=()=>{snapDraft();saveTimer();lsSet();clearTimeout(saveT);if(dirty
 addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 
 /* ---------- giriş / hesaplar ---------- */
-const SALT='egitim-koclugu:',COACH_DEF={user:'koc',hash:'32b4492d73b514002b7ade8e57d1a4a06d1d8d561499506fa9356759c4c64da1'};
-async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const SALT='egitim-koclugu:',COACH_DEF={user:'koc',hash:'ad8d41f15a41f1e699666b9a560d5a8df9b88c17fd389e1577b30176651746ba'};
+function sha256js(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const l=bytes.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(bytes);m[l]=0x80;const bl=l*8;for(let i=0;i<4;i++)m[n-1-i]=(bl>>>(8*i))&255;m[n-5]=Math.floor(bl/2**32)&255;const W=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0}let[a,b,c,d,e,f,g,hh]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+W[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}H=[a,b,c,d,e,f,g,hh].map((v,i)=>(H[i]+v)>>>0)}return H.map(v=>v.toString(16).padStart(8,'0')).join('')}
+async function sha(t){const bytes=new TextEncoder().encode(SALT+t);try{if(crypto?.subtle){const b=await crypto.subtle.digest('SHA-256',bytes);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}return sha256js(bytes)}
+const fold=t=>String(t||'').replace(/[çÇğĞıİöÖşŞüÜ]/g,c=>({ç:'c',Ç:'C',ğ:'g',Ğ:'G',ı:'i',İ:'I',ö:'o',Ö:'O',ş:'s',Ş:'S',ü:'u',Ü:'U'}[c])).replace(/[\s ​]+/g,'').replace(/[‐-―−]/g,'-');
+const foldU=t=>fold(t).toLowerCase();
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 const genPass=()=>{const A='abcdefghjkmnprstuvyz',D='23456789';let p='';for(let i=0;i<4;i++)p+=A[rnd(A.length)];p=p[0].toUpperCase()+p.slice(1);for(let i=0;i<4;i++)p+=D[rnd(D.length)];return p};
 const genStrong=()=>{const A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const g=()=>[0,1,2,3].map(()=>A[rnd(A.length)]).join('');return'Koc-'+g()+'-'+g()};
@@ -770,7 +782,7 @@ $('#naBtn').onclick=()=>{const ad=$('#naAd').value.trim();if(!ad){toast('Önce �
 $('#naRes').addEventListener('click',e=>{const id=e.target.dataset.open;if(id){ST.cur=id;renderSel();location.hash='profil'}});
 $('#accAll').onclick=()=>copyTxt(ST.order.map(id=>ST.stu[id]).filter(s=>s?.acc).map(credText).join('\n\n'));
 $('#cGen').onclick=()=>{$('#cPass').value=genStrong();$('#cMsg').textContent='Oluşturulan şifreyi not et, sonra "Koç hesabını kaydet"e dokun.'};
-$('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(p):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
+$('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(fold(p).toLowerCase()):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
 
 let AUTH=null;const AK='lgsKocluk.auth';
 try{AUTH=JSON.parse(sessionStorage.getItem(AK)||'null')}catch(e){}
@@ -778,15 +790,19 @@ function applyRole(){document.body.classList.toggle('locked',!AUTH);document.bod
   if(AUTH.role==='ogr'){if(!ST.stu[AUTH.sid]){logout();return}ST.cur=AUTH.sid;$('#who').textContent=(ST.stu[AUTH.sid].profile?.ad||ST.stu[AUTH.sid].name)}else $('#who').textContent='Yönetici';}
 function logout(){AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}$('#lPass').value='';applyRole();setTimeout(()=>$('#lUser').focus(),50)}
 $('#logout').onclick=()=>{flushNow();logout()};
+let LMODE='ogr';
+function setLMode(m){LMODE=m;$('#login').classList.toggle('koc',m==='koc');$$('.role').forEach(b=>{const on=b.dataset.role===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('#lBtn').textContent=m==='koc'?'Yönetici olarak gir':'Öğrenci olarak gir';$('#lErr').textContent='';$('#lPass').value='';$('#lUser').required=m!=='koc';setTimeout(()=>(m==='koc'?$('#lPass'):$('#lUser')).focus(),30);try{localStorage.setItem('lgsKocluk.lmode',m)}catch(e){}}
+$$('.role').forEach(b=>b.onclick=()=>setLMode(b.dataset.role));
+try{setLMode(localStorage.getItem('lgsKocluk.lmode')||'ogr')}catch(e){setLMode('ogr')}
 $('#lShow').onchange=e=>$('#lPass').type=e.target.checked?'text':'password';
-$('#lForm').onsubmit=async e=>{e.preventDefault();const u=$('#lUser').value.trim().toLocaleLowerCase('tr-TR'),p=$('#lPass').value;$('#lErr').textContent='';let a=null;
-  try{if(u===coachUser()&&await sha(p)===(ST.auth?.hash||COACH_DEF.hash))a={role:'koc'}}catch(err){$('#lErr').textContent='Bu tarayıcı güvenli girişi desteklemiyor.';return}
-  if(!a){const s=Object.values(ST.stu).find(s=>s.acc?.user===u&&s.acc?.pass===p.trim());if(s)a={role:'ogr',sid:s.id}}
-  if(!a){$('#lErr').textContent='Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
+$('#lForm').onsubmit=async e=>{e.preventDefault();const u=LMODE==='koc'?foldU(coachUser()):foldU($('#lUser').value),p=fold($('#lPass').value).toLowerCase();$('#lErr').textContent='';let a=null;
+  try{if(u===foldU(coachUser())&&await sha(p)===(ST.auth?.hash||COACH_DEF.hash))a={role:'koc'}}catch(err){}
+  if(!a&&LMODE!=='koc'){const s=Object.values(ST.stu).find(s=>foldU(s.acc?.user)===u&&fold(s.acc?.pass).toLowerCase()===p);if(s)a={role:'ogr',sid:s.id}}
+  if(!a){$('#lErr').textContent=LMODE==='koc'?'Yönetici şifresi hatalı. Harf ve rakamları kontrol et ("Şifreyi göster"i işaretleyip kontrol edebilirsin).':'Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
   AUTH=a;try{sessionStorage.setItem(AK,JSON.stringify(a))}catch(err){}if(a.role==='koc'&&ST.order.length)ST.cur=ST.cur&&ST.stu[ST.cur]?ST.cur:ST.order[0];applyRole();renderSel();try{history.replaceState(null,'','#panel')}catch(err){}route();scrollTo(0,0)};
 
 /* ---------- otomatik güncelleme ---------- */
-const APP_VER='2026-12-04.4';
+const APP_VER='2026-12-04.6';
 async function checkUpdate(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0]+(location.search?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APP_VER){flushNow();const k='lgsKocluk.reloaded';let n=0;try{n=+sessionStorage.getItem(k)||0}catch(e){}if(n<2){try{sessionStorage.setItem(k,n+1)}catch(e){}location.reload()}}}catch(e){}}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
