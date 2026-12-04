@@ -1,0 +1,31 @@
+{
+  "name": "Eğitim Koçluğu – LGS Öğrenci Takip",
+  "short_name": "Eğitim Koçluğu",
+  "description": "LGS 2027 öğrenci koçluğu: hedef, deneme, soru takibi, Pomodoro, okuma ve okul notları.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./index.html#panel",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fffaf3",
+  "theme_color": "#ff5a7a",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Deneme gir", "url": "./index.html#deneme", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Soru takibi", "url": "./index.html#soru", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pomodoro", "url": "./index.html#plan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "docs/ekran-goruntuleri/bilgisayar.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "Bilgisayarda panel" },
+    { "src": "docs/ekran-goruntuleri/telefon.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Telefonda panel" }
+  ]
+}
