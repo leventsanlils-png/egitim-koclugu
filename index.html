@@ -38,6 +38,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px so
 .pick{display:flex;gap:6px;align-items:center}.pick select{width:auto;max-width:200px}
 nav{display:flex;gap:6px;overflow-x:auto;max-width:1100px;margin:10px auto 0;padding-bottom:8px;scrollbar-width:thin}
 nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;padding:8px 13px;border-radius:12px 12px 4px 4px;background:var(--card);border:1.5px solid var(--line)}
+nav a[data-v=hesaplar]{background:#1d2440;color:#fff;border-color:#1d2440}nav a[data-v=hesaplar][aria-current]{outline:3px solid var(--yel)}
 nav a.addnav{background:var(--acc);color:#fff;border-color:var(--acc);order:-1}
 nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
@@ -78,7 +79,7 @@ body[data-role=ogr] .coach{display:none!important}
   <form class="lbox" id="lForm" autocomplete="on">
     <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="30" height="33" rx="6" fill="#ff5a7a"/><rect x="9" y="8" width="22" height="25" rx="3" fill="#fff"/><path d="M13 16h14M13 21h14M13 26h9" stroke="#2f6fd6" stroke-width="2.5" stroke-linecap="round"/></svg>
     <h1>Eğitim Koçluğu</h1>
-    <p class="muted" style="margin:0">Koçunun verdiği kullanıcı adı ve şifreyle giriş yap.</p>
+    <p class="muted" style="margin:0">Öğrenci: koçunun verdiği kullanıcı adı ve şifreyle gir. Yönetici: koç hesabınla gir.</p>
     <label class="f">Kullanıcı adı<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f">Şifre<input id="lPass" type="password" autocomplete="current-password" required></label>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="lShow"> <span class="muted">Şifreyi göster</span></label>
@@ -124,6 +125,7 @@ body[data-role=ogr] .coach{display:none!important}
   <h2 id="hello">Panel</h2>
   <p class="lead">Hızlı erişim: dokun ve doğrudan ilgili bölüme geç.</p>
   <div class="qa" id="qa">
+    <a href="#hesaplar" class="coach" style="background:#1d2440;outline:3px solid var(--yel);outline-offset:-3px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><b>Yönetici Paneli</b><small>Kullanıcı adı ve şifre</small></a>
     <a href="#hedef" style="background:#ff5a7a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><b>Hedef</b><small id="qaHedef">Okul ve netler</small></a>
     <a href="#panel" id="qaCd" style="background:#1d2440"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><b id="qaDays">LGS'ye kalan</b><small>13 Haziran 2027</small></a>
     <a href="#soru" style="background:#2f6fd6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg><b>Soru takibi</b><small id="qaSoru">Bugünü gir</small></a>
@@ -131,7 +133,7 @@ body[data-role=ogr] .coach{display:none!important}
     <a href="#plan" style="background:#ec4d4d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 5c-1-2-3-2.5-4-2M12 5c1-2 3-2.5 4-2"/></svg><b>Pomodoro</b><small>Günlük plan</small></a>
     <a href="#brans" style="background:#7b4fd0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Branş deneme</b><small>Ders ders</small></a>
     <a href="#okuma" style="background:#e08a1e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><b>Okuma</b><small id="qaKitap">Kitap takibi</small></a>
-    <a href="#profil" id="qaAdd" class="coach" style="background:#d24fa0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><b>Öğrenci ekle</b><small>Yeni kayıt</small></a>
+    <a href="#hesaplar" id="qaAdd" class="coach" style="background:#d24fa0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><b>Öğrenci ekle</b><small>Kullanıcı adı + şifre otomatik</small></a>
   </div>
   <div class="hero" id="cdHero">
     <div class="cd">
@@ -387,11 +389,22 @@ body[data-role=ogr] .coach{display:none!important}
 </section>
 
 <section class="view" id="v-hesaplar">
-  <h2>Hesaplar ve şifreler</h2>
-  <p class="lead">Her öğrenciye kullanıcı adı ve şifre otomatik oluşturulur. Öğrenci girişte yalnızca kendi sayfasını görür; öğrenci ekleme, silme, hesaplar ve yedek bölümleri yalnızca koça açıktır.</p>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Öğrenci hesapları</h3><button class="sm" id="accAll">Tüm girişleri kopyala</button></div>
+  <h2>Yönetici Paneli</h2>
+  <p class="lead">Öğrenci hesaplarını buradan oluştur. Adı yazınca kullanıcı adı ve şifre kendiliğinden oluşur; istersen değiştirebilirsin. Öğrenci girişte yalnızca kendi sayfasını görür.</p>
+  <div class="card" style="border:2px solid var(--acc)">
+    <h3>1 · Yeni öğrenci hesabı oluştur</h3>
+    <div class="g2">
+      <label class="f">Öğrencinin adı soyadı<input id="naAd" placeholder="Örn. Ayşe Çelik"></label>
+      <label class="f">Sınıfı<input id="naSinif" placeholder="8/A"></label>
+      <label class="f">Kullanıcı adı<input id="naUser" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Şifre<span class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="naPass" autocapitalize="none" spellcheck="false" style="margin:0"><button class="ghost sm" id="naGen" type="button" title="Yeni şifre üret">↻</button></span></label>
+    </div>
+    <button class="pink" id="naBtn" style="margin-top:12px;width:100%">Hesabı oluştur</button>
+    <div id="naRes"></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">2 · Öğrenci hesapları</h3><button class="sm" id="accAll">Tüm girişleri kopyala</button></div>
     <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Öğrenci</th><th>Kullanıcı adı</th><th>Şifre</th><th></th></tr></thead><tbody id="accList"></tbody></table></div></div>
-  <div class="card"><h3>Koç hesabı</h3>
+  <div class="card"><h3>3 · Yönetici (koç) hesabı</h3>
     <div class="g3"><label class="f">Koç kullanıcı adı<input id="cUser" autocapitalize="none"></label><label class="f">Yeni şifre<input id="cPass" autocomplete="new-password"></label></div>
     <div class="row" style="margin-top:10px"><button class="ghost sm" id="cGen">Güçlü şifre oluştur</button><button class="sm" id="cSave">Koç hesabını kaydet</button></div>
     <p class="muted" id="cMsg">Şifreyi değiştirince yenisini bir yere not et; kaybedilirse geri getirilemez.</p></div>
@@ -507,9 +520,9 @@ function fillBinds(){$$('[data-b]').forEach(e=>{e.value=getP(cur(),e.dataset.b)?
 document.addEventListener('input',e=>{const p=e.target.dataset?.b;if(!p)return;setP(cur(),p,e.target.value);if(p==='profile.ad'){cur().name=e.target.value||'Öğrenci';const a=cur().acc;if(a?.auto){a.user=uniqueUser(slug(cur().name)||'ogrenci',cur().id);renderAcc()}renderSel()}if(p.startsWith('goal.'))renderNeeds();touch()});
 
 /* ---------- nav ---------- */
-const VIEWS=[['panel','Panel'],['profil','Profil'],['hedef','Hedef'],['plan','Plan · Pomodoro'],['soru','Soru takip'],['deneme','Deneme'],['brans','Branş deneme'],['okuma','Okuma'],['notlar','Okul notları'],['aliskanlik','Çalışma alışkanlığı'],['konular','Konu dağılımı'],['taktikler','Taktikler'],['hesaplar','Hesaplar'],['yedek','Yedek']];
+const VIEWS=[['panel','Panel'],['hesaplar','Yönetici Paneli'],['profil','Profil'],['hedef','Hedef'],['plan','Plan · Pomodoro'],['soru','Soru takip'],['deneme','Deneme'],['brans','Branş deneme'],['okuma','Okuma'],['notlar','Okul notları'],['aliskanlik','Çalışma alışkanlığı'],['konular','Konu dağılımı'],['taktikler','Taktikler'],['yedek','Yedek']];
 const COACH_V=['hesaplar','yedek'];
-$('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}"${COACH_V.includes(k)?' class="coach"':''}>${n}</a>`).join('')+'<a href="#profil" class="addnav coach" id="navAdd">+ Öğrenci ekle</a>';
+$('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}"${COACH_V.includes(k)?' class="coach"':''}>${n}</a>`).join('')+'<a href="#hesaplar" class="addnav coach" id="navAdd">+ Öğrenci ekle</a>';
 function route(){if(!AUTH)return;const h=location.hash.slice(1);let v=VIEWS.some(x=>x[0]===h)?h:'panel';if(AUTH.role!=='koc'&&COACH_V.includes(v))v='panel';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));render(v);$(`#nav a[data-v="${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const curView=()=>{const h=location.hash.slice(1);return VIEWS.some(x=>x[0]===h)?h:'panel'};
@@ -518,7 +531,7 @@ const curView=()=>{const h=location.hash.slice(1);return VIEWS.some(x=>x[0]===h)
 function renderSel(){$('#stuSel').innerHTML=ST.order.map(id=>`<option value="${esc(id)}"${id===ST.cur?' selected':''}>${esc(ST.stu[id]?.name)}${ST.stu[id]?.sample?' (örnek)':''}</option>`).join('')}
 $('#stuSel').onchange=e=>{snapDraft();ST.cur=e.target.value;try{localStorage.setItem(LS+'.cur',ST.cur)}catch(_){}lsSet();route()};
 const addStudent=()=>{const s=blank('Yeni öğrenci');ensureAcc(s);ST.stu[s.id]=s;ST.order.push(s.id);ST.cur=s.id;touch(s.id);renderSel();location.hash='profil';route();setTimeout(()=>$('#pAd').select(),50);toast('Yeni öğrenci eklendi, bilgilerini doldur')};
-$('#navAdd').onclick=e=>{e.preventDefault();addStudent()};$('#qaAdd').onclick=e=>{e.preventDefault();addStudent()};$('#qaCd').onclick=e=>{e.preventDefault();$('#cdHero').scrollIntoView({behavior:'smooth',block:'start'})};
+const goAdd=e=>{e.preventDefault();if(location.hash!=='#hesaplar')location.hash='hesaplar';else route();setTimeout(()=>{$('#naAd').scrollIntoView({block:'center'});$('#naAd').focus()},120)};$('#navAdd').onclick=goAdd;$('#qaAdd').onclick=goAdd;$('#qaCd').onclick=e=>{e.preventDefault();$('#cdHero').scrollIntoView({behavior:'smooth',block:'start'})};
 let delArm=0;$('#delStu').onclick=e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Emin misin? Tekrar dokun';setTimeout(()=>e.target.textContent='Bu öğrenciyi sil',3000);return}const id=ST.cur;delete ST.stu[id];ST.order=ST.order.filter(x=>x!==id);if(!ST.order.length){const s=blank('Öğrenci 1');ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id)}ST.cur=ST.order[0];touch(id);renderSel();e.target.textContent='Bu öğrenciyi sil';location.hash='panel';route();toast('Öğrenci silindi')};
 
 /* ---------- renderers ---------- */
@@ -734,11 +747,24 @@ const credText=s=>`Eğitim Koçluğu girişi\nÖğrenci: ${s.profile?.ad||s.name
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı, elle seç')}}
 function renderAcc(){const s=cur();if(!s||!s.acc||AUTH?.role!=='koc')return;$('#accBox').innerHTML=`<h3>Giriş bilgileri</h3><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(s.acc.user)}</b><span class="muted">Şifre</span><b>${esc(s.acc.pass)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Giriş bilgisini kopyala</button><button class="ghost sm" data-anew="${esc(s.id)}">Yeni şifre oluştur</button><a href="#hesaplar" class="muted" style="margin-left:auto">Tüm hesaplar →</a></div><p class="muted" style="margin:8px 0 0">Kullanıcı adı, ad soyad yazıldıkça kendiliğinden oluşur; Hesaplar bölümünden değiştirebilirsin.</p>`}
 R.profil=()=>renderAcc();
-R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><b style="font-family:ui-monospace,Menlo,monospace">${esc(s.acc.pass)}</b></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser()};
+R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><input value="${esc(s.acc.pass)}" data-ap="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px;font-family:ui-monospace,Menlo,monospace"></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser();if(!$('#naPass').value)$('#naPass').value=genPass()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||AUTH?.role!=='koc')return;
   if(b.dataset.acp){const s=ST.stu[b.dataset.acp];if(s)copyTxt(credText(s))}
   if(b.dataset.anew){const s=ST.stu[b.dataset.anew];if(!s)return;s.acc.pass=genPass();touch(s.id);renderAcc();if(curView()==='hesaplar')R.hesaplar();toast('Yeni şifre oluşturuldu')}});
 document.addEventListener('change',e=>{const id=e.target.dataset?.au;if(!id)return;const s=ST.stu[id];const v=slug(e.target.value)||s.acc.user;if(v===coachUser()||Object.values(ST.stu).some(x=>x.id!==id&&x.acc?.user===v)){toast('Bu kullanıcı adı kullanılıyor');e.target.value=s.acc.user;return}s.acc.user=v;s.acc.auto=false;e.target.value=v;touch(id);toast('Kullanıcı adı güncellendi')});
+document.addEventListener('change',e=>{const id=e.target.dataset?.ap;if(!id)return;const s=ST.stu[id];const v=e.target.value.trim();if(v.length<4){toast('Şifre en az 4 karakter olmalı');e.target.value=s.acc.pass;return}s.acc.pass=v;touch(id);toast('Şifre güncellendi')});
+let naTouched=false;
+$('#naAd').addEventListener('input',()=>{if(!naTouched)$('#naUser').value=uniqueUser(slug($('#naAd').value)||'ogrenci',null)});
+$('#naUser').addEventListener('input',()=>naTouched=true);
+$('#naGen').onclick=()=>{$('#naPass').value=genPass()};
+$('#naBtn').onclick=()=>{const ad=$('#naAd').value.trim();if(!ad){toast('Önce öğrencinin adını yaz');$('#naAd').focus();return}
+  const u=slug($('#naUser').value)||uniqueUser(slug(ad)||'ogrenci',null),pw=$('#naPass').value.trim()||genPass();
+  if(u===coachUser()||Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu kullanıcı adı kullanılıyor, başka bir ad yaz');$('#naUser').focus();return}
+  if(pw.length<4){toast('Şifre en az 4 karakter olmalı');return}
+  const s=blank(ad);s.profile.sinif=$('#naSinif').value.trim();s.acc={user:u,pass:pw,auto:false};ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id);renderSel();
+  $('#naRes').innerHTML=`<div class="tip" style="margin-top:12px"><b>✓ Hesap oluşturuldu: ${esc(ad)}</b><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(u)}</b><span class="muted">Şifre</span><b>${esc(pw)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Öğrenciye göndermek için kopyala</button><button class="ghost sm" data-open="${esc(s.id)}">Profilini aç</button></div></div>`;
+  ['#naAd','#naSinif','#naUser'].forEach(x=>$(x).value='');naTouched=false;$('#naPass').value=genPass();R.hesaplar();toast('Öğrenci hesabı oluşturuldu')};
+$('#naRes').addEventListener('click',e=>{const id=e.target.dataset.open;if(id){ST.cur=id;renderSel();location.hash='profil'}});
 $('#accAll').onclick=()=>copyTxt(ST.order.map(id=>ST.stu[id]).filter(s=>s?.acc).map(credText).join('\n\n'));
 $('#cGen').onclick=()=>{$('#cPass').value=genStrong();$('#cMsg').textContent='Oluşturulan şifreyi not et, sonra "Koç hesabını kaydet"e dokun.'};
 $('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(p):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
@@ -746,7 +772,7 @@ $('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass
 let AUTH=null;const AK='lgsKocluk.auth';
 try{AUTH=JSON.parse(sessionStorage.getItem(AK)||'null')}catch(e){}
 function applyRole(){document.body.classList.toggle('locked',!AUTH);document.body.dataset.role=AUTH?.role||'';if(!AUTH)return;
-  if(AUTH.role==='ogr'){if(!ST.stu[AUTH.sid]){logout();return}ST.cur=AUTH.sid;$('#who').textContent=(ST.stu[AUTH.sid].profile?.ad||ST.stu[AUTH.sid].name)}else $('#who').textContent='Koç';}
+  if(AUTH.role==='ogr'){if(!ST.stu[AUTH.sid]){logout();return}ST.cur=AUTH.sid;$('#who').textContent=(ST.stu[AUTH.sid].profile?.ad||ST.stu[AUTH.sid].name)}else $('#who').textContent='Yönetici';}
 function logout(){AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}$('#lPass').value='';applyRole();setTimeout(()=>$('#lUser').focus(),50)}
 $('#logout').onclick=()=>{flushNow();logout()};
 $('#lShow').onchange=e=>$('#lPass').type=e.target.checked?'text':'password';
