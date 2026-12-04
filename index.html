@@ -2,6 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="app-version" content="2026-12-04.4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eğitim Koçluğu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -781,6 +784,11 @@ $('#lForm').onsubmit=async e=>{e.preventDefault();const u=$('#lUser').value.trim
   if(!a){const s=Object.values(ST.stu).find(s=>s.acc?.user===u&&s.acc?.pass===p.trim());if(s)a={role:'ogr',sid:s.id}}
   if(!a){$('#lErr').textContent='Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
   AUTH=a;try{sessionStorage.setItem(AK,JSON.stringify(a))}catch(err){}if(a.role==='koc'&&ST.order.length)ST.cur=ST.cur&&ST.stu[ST.cur]?ST.cur:ST.order[0];applyRole();renderSel();try{history.replaceState(null,'','#panel')}catch(err){}route();scrollTo(0,0)};
+
+/* ---------- otomatik güncelleme ---------- */
+const APP_VER='2026-12-04.4';
+async function checkUpdate(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0]+(location.search?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APP_VER){flushNow();const k='lgsKocluk.reloaded';let n=0;try{n=+sessionStorage.getItem(k)||0}catch(e){}if(n<2){try{sessionStorage.setItem(k,n+1)}catch(e){}location.reload()}}}catch(e){}}
+setTimeout(checkUpdate,1500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
 /* ---------- boot ---------- */
 function boot(){const l=lsGet();if(l&&l.order?.length){ST=l;for(const id in ST.stu)norm(ST.stu[id])}else{const s=sample();ST={stu:{[s.id]:s},order:[s.id],cur:s.id}}
