@@ -13,6 +13,12 @@
 - **LGS konu dağılımı** (2020–2026) ve sınav taktikleri
 - **Otomatik kayıt:** her değişiklik anında kaydedilir; yarım kalan formlar ve çalışan zamanlayıcı da korunur. Yedek sekmesinden veriler kopyalanıp geri yüklenebilir.
 
+## Giriş
+- **Koç** kendi kullanıcı adı ve şifresiyle girer; tüm öğrencileri görür, öğrenci ekler, *Hesaplar* bölümünden giriş bilgilerini yönetir.
+- **Öğrenci**, koçun verdiği kullanıcı adı ve şifreyle girer ve yalnızca kendi sayfasını görür.
+- Öğrenci şifreleri uygulama tarafından otomatik oluşturulur. Koç şifresi kodda yalnızca özet (SHA-256) olarak tutulur.
+- Not: Veriler tarayıcıda saklandığı için giriş, aynı cihazı kullananlar arasında bir ayrım sağlar; ortak bir sunucu (ör. Firebase) bağlanmadan öğrenciler kendi telefonlarından koçun verilerine ulaşamaz.
+
 ## Kullanım
 GitHub Pages açıksa uygulama şu adreste çalışır: `https://leventsanlils-png.github.io/egitim-koclugu/`
 

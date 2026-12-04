@@ -62,13 +62,38 @@ th{font-size:13px;color:var(--mute);font-weight:800}td.n,th.n{text-align:right;f
 .toast.on{opacity:1}
 .sync{font-size:12px;font-weight:800;color:var(--mute)}
 </style>
+<style>
+body.locked header,body.locked main{display:none}
+#login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(160deg,#ff5a7a 0 34%,var(--bg) 34%)}
+body.locked #login{display:flex}
+.lbox{width:min(100%,400px);background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 12px 40px rgba(29,36,64,.15)}
+.lbox h1{font-size:30px;margin:10px 0 4px}.lbox .err{color:#d6284c;font-weight:800;min-height:1.4em;margin:8px 0 0}
+.lbox label{display:block;margin-top:12px}
+body[data-role=ogr] .coach{display:none!important}
+.who{font-size:13px;font-weight:800;color:var(--mute)}
+.cred{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:16px;background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0}
+.cred b{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:.5px;overflow-wrap:anywhere}
+</style>
+<div id="login">
+  <form class="lbox" id="lForm" autocomplete="on">
+    <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="30" height="33" rx="6" fill="#ff5a7a"/><rect x="9" y="8" width="22" height="25" rx="3" fill="#fff"/><path d="M13 16h14M13 21h14M13 26h9" stroke="#2f6fd6" stroke-width="2.5" stroke-linecap="round"/></svg>
+    <h1>Eğitim Koçluğu</h1>
+    <p class="muted" style="margin:0">Koçunun verdiği kullanıcı adı ve şifreyle giriş yap.</p>
+    <label class="f">Kullanıcı adı<input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f">Şifre<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="lShow"> <span class="muted">Şifreyi göster</span></label>
+    <p class="err" id="lErr" role="alert"></p>
+    <button style="width:100%;margin-top:6px" id="lBtn">Giriş yap</button>
+  </form>
+</div>
 <header>
   <div class="top">
     <div class="brand">
       <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="4" width="30" height="33" rx="6" fill="#ff5a7a"/><rect x="9" y="8" width="22" height="25" rx="3" fill="#fff"/><path d="M13 16h14M13 21h14M13 26h9" stroke="#2f6fd6" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="4" r="2.5" fill="#ffc93c"/><circle cx="20" cy="4" r="2.5" fill="#ffc93c"/><circle cx="28" cy="4" r="2.5" fill="#ffc93c"/></svg>
       <div><b>Eğitim Koçluğu</b><small>LGS 2027 öğrenci takip <span class="sync" id="sync"></span></small></div>
     </div>
-    <div class="pick">
+    <div class="pick"><span class="who" id="who"></span><button class="ghost sm" id="logout">Çıkış</button></div>
+    <div class="pick coach">
       <select id="stuSel" aria-label="Öğrenci seç"></select>
     </div>
   </div>
@@ -106,7 +131,7 @@ th{font-size:13px;color:var(--mute);font-weight:800}td.n,th.n{text-align:right;f
     <a href="#plan" style="background:#ec4d4d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 5c-1-2-3-2.5-4-2M12 5c1-2 3-2.5 4-2"/></svg><b>Pomodoro</b><small>Günlük plan</small></a>
     <a href="#brans" style="background:#7b4fd0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Branş deneme</b><small>Ders ders</small></a>
     <a href="#okuma" style="background:#e08a1e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/></svg><b>Okuma</b><small id="qaKitap">Kitap takibi</small></a>
-    <a href="#profil" id="qaAdd" style="background:#d24fa0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><b>Öğrenci ekle</b><small>Yeni kayıt</small></a>
+    <a href="#profil" id="qaAdd" class="coach" style="background:#d24fa0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><b>Öğrenci ekle</b><small>Yeni kayıt</small></a>
   </div>
   <div class="hero" id="cdHero">
     <div class="cd">
@@ -145,8 +170,9 @@ th{font-size:13px;color:var(--mute);font-weight:800}td.n,th.n{text-align:right;f
     <label class="f">Gelecekte ne olmak istiyor?<textarea rows="3" data-b="profile.gelecek"></textarea></label>
     <label class="f">Ona göre başarı nedir?<textarea rows="3" data-b="profile.basari"></textarea></label>
   </div>
-  <div class="card"><label class="f">Koç notları (görüşmeler, gözlemler)<textarea rows="6" data-b="profile.not"></textarea></label></div>
-  <button class="ghost" id="delStu">Bu öğrenciyi sil</button>
+  <div class="card coach" id="accBox"></div>
+  <div class="card coach"><label class="f">Koç notları (görüşmeler, gözlemler)<textarea rows="6" data-b="profile.not"></textarea></label></div>
+  <button class="ghost coach" id="delStu">Bu öğrenciyi sil</button>
 </section>
 
 <style>
@@ -360,6 +386,17 @@ th{font-size:13px;color:var(--mute);font-weight:800}td.n,th.n{text-align:right;f
   <h3 style="margin-top:22px">Pomodoro kuralları</h3><div class="tips" id="tips3"></div>
 </section>
 
+<section class="view" id="v-hesaplar">
+  <h2>Hesaplar ve şifreler</h2>
+  <p class="lead">Her öğrenciye kullanıcı adı ve şifre otomatik oluşturulur. Öğrenci girişte yalnızca kendi sayfasını görür; öğrenci ekleme, silme, hesaplar ve yedek bölümleri yalnızca koça açıktır.</p>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Öğrenci hesapları</h3><button class="sm" id="accAll">Tüm girişleri kopyala</button></div>
+    <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Öğrenci</th><th>Kullanıcı adı</th><th>Şifre</th><th></th></tr></thead><tbody id="accList"></tbody></table></div></div>
+  <div class="card"><h3>Koç hesabı</h3>
+    <div class="g3"><label class="f">Koç kullanıcı adı<input id="cUser" autocapitalize="none"></label><label class="f">Yeni şifre<input id="cPass" autocomplete="new-password"></label></div>
+    <div class="row" style="margin-top:10px"><button class="ghost sm" id="cGen">Güçlü şifre oluştur</button><button class="sm" id="cSave">Koç hesabını kaydet</button></div>
+    <p class="muted" id="cMsg">Şifreyi değiştirince yenisini bir yere not et; kaybedilirse geri getirilemez.</p></div>
+</section>
+
 <section class="view" id="v-yedek">
   <h2>Yedekleme</h2>
   <p class="lead" id="yedekInfo"></p>
@@ -459,7 +496,7 @@ let DB=null,COL=null;const dirty=new Set();let saveT=null;
 const cur=()=>ST.stu[ST.cur];
 function norm(s){const b=blank(s.name||'Öğrenci');for(const k in b)if(s[k]==null)s[k]=b[k];s.goal.nets??={};s.goal.months??={};s.goal.azalt??=[];s.goal.artir??=[];return s}
 function touch(id=ST.cur){dirty.add(id);lsSet();if(!COL)setSync('✓ kaydedildi '+hm());clearTimeout(saveT);saveT=setTimeout(flush,900)}
-async function flush(){if(!COL){dirty.clear();return}const ids=[...dirty];dirty.clear();setSync('kaydediliyor…');try{for(const id of ids){const s=ST.stu[id];if(s)await COL.doc(id).set(JSON.parse(JSON.stringify(s)));else await COL.doc(id).delete()}setSync('✓ kaydedildi '+hm())}catch(e){setSync(e?.code==='quota_exceeded'?'kayıt alanı dolu':'yalnızca bu cihazda');ids.forEach(i=>dirty.add(i))}}
+async function flush(){if(!COL){dirty.clear();return}const ids=[...dirty];dirty.clear();setSync('kaydediliyor…');try{for(const id of ids){if(id==='_auth'){await COL.doc('_auth').set({kind:'auth',...(ST.auth||{})});continue}const s=ST.stu[id];if(s)await COL.doc(id).set(JSON.parse(JSON.stringify(s)));else await COL.doc(id).delete()}setSync('✓ kaydedildi '+hm())}catch(e){setSync(e?.code==='quota_exceeded'?'kayıt alanı dolu':'yalnızca bu cihazda');ids.forEach(i=>dirty.add(i))}}
 const setSync=t=>{$('#sync').textContent='· '+t};
 const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 
@@ -467,19 +504,20 @@ const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes()
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a?.[k],o);
 const setP=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{a[k]??={};a=a[k]});a[ks.at(-1)]=v};
 function fillBinds(){$$('[data-b]').forEach(e=>{e.value=getP(cur(),e.dataset.b)??''})}
-document.addEventListener('input',e=>{const p=e.target.dataset?.b;if(!p)return;setP(cur(),p,e.target.value);if(p==='profile.ad'){cur().name=e.target.value||'Öğrenci';renderSel()}if(p.startsWith('goal.'))renderNeeds();touch()});
+document.addEventListener('input',e=>{const p=e.target.dataset?.b;if(!p)return;setP(cur(),p,e.target.value);if(p==='profile.ad'){cur().name=e.target.value||'Öğrenci';const a=cur().acc;if(a?.auto){a.user=uniqueUser(slug(cur().name)||'ogrenci',cur().id);renderAcc()}renderSel()}if(p.startsWith('goal.'))renderNeeds();touch()});
 
 /* ---------- nav ---------- */
-const VIEWS=[['panel','Panel'],['profil','Profil'],['hedef','Hedef'],['plan','Plan · Pomodoro'],['soru','Soru takip'],['deneme','Deneme'],['brans','Branş deneme'],['okuma','Okuma'],['notlar','Okul notları'],['aliskanlik','Çalışma alışkanlığı'],['konular','Konu dağılımı'],['taktikler','Taktikler'],['yedek','Yedek']];
-$('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}">${n}</a>`).join('')+'<a href="#profil" class="addnav" id="navAdd">+ Öğrenci ekle</a>';
-function route(){const h=location.hash.slice(1);const v=VIEWS.some(x=>x[0]===h)?h:'panel';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));render(v);$(`#nav a[data-v="${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
+const VIEWS=[['panel','Panel'],['profil','Profil'],['hedef','Hedef'],['plan','Plan · Pomodoro'],['soru','Soru takip'],['deneme','Deneme'],['brans','Branş deneme'],['okuma','Okuma'],['notlar','Okul notları'],['aliskanlik','Çalışma alışkanlığı'],['konular','Konu dağılımı'],['taktikler','Taktikler'],['hesaplar','Hesaplar'],['yedek','Yedek']];
+const COACH_V=['hesaplar','yedek'];
+$('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}"${COACH_V.includes(k)?' class="coach"':''}>${n}</a>`).join('')+'<a href="#profil" class="addnav coach" id="navAdd">+ Öğrenci ekle</a>';
+function route(){if(!AUTH)return;const h=location.hash.slice(1);let v=VIEWS.some(x=>x[0]===h)?h:'panel';if(AUTH.role!=='koc'&&COACH_V.includes(v))v='panel';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));render(v);$(`#nav a[data-v="${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const curView=()=>{const h=location.hash.slice(1);return VIEWS.some(x=>x[0]===h)?h:'panel'};
 
 /* ---------- students ---------- */
 function renderSel(){$('#stuSel').innerHTML=ST.order.map(id=>`<option value="${esc(id)}"${id===ST.cur?' selected':''}>${esc(ST.stu[id]?.name)}${ST.stu[id]?.sample?' (örnek)':''}</option>`).join('')}
 $('#stuSel').onchange=e=>{snapDraft();ST.cur=e.target.value;try{localStorage.setItem(LS+'.cur',ST.cur)}catch(_){}lsSet();route()};
-const addStudent=()=>{const s=blank('Yeni öğrenci');ST.stu[s.id]=s;ST.order.push(s.id);ST.cur=s.id;touch(s.id);renderSel();location.hash='profil';route();setTimeout(()=>$('#pAd').select(),50);toast('Yeni öğrenci eklendi, bilgilerini doldur')};
+const addStudent=()=>{const s=blank('Yeni öğrenci');ensureAcc(s);ST.stu[s.id]=s;ST.order.push(s.id);ST.cur=s.id;touch(s.id);renderSel();location.hash='profil';route();setTimeout(()=>$('#pAd').select(),50);toast('Yeni öğrenci eklendi, bilgilerini doldur')};
 $('#navAdd').onclick=e=>{e.preventDefault();addStudent()};$('#qaAdd').onclick=e=>{e.preventDefault();addStudent()};$('#qaCd').onclick=e=>{e.preventDefault();$('#cdHero').scrollIntoView({behavior:'smooth',block:'start'})};
 let delArm=0;$('#delStu').onclick=e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Emin misin? Tekrar dokun';setTimeout(()=>e.target.textContent='Bu öğrenciyi sil',3000);return}const id=ST.cur;delete ST.stu[id];ST.order=ST.order.filter(x=>x!==id);if(!ST.order.length){const s=blank('Öğrenci 1');ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id)}ST.cur=ST.order[0];touch(id);renderSel();e.target.textContent='Bu öğrenciyi sil';location.hash='panel';route();toast('Öğrenci silindi')};
 
@@ -680,16 +718,54 @@ document.addEventListener('click',e=>{if(e.target.closest('#tStart,#tReset,#tSki
 const flushNow=()=>{snapDraft();saveTimer();lsSet();clearTimeout(saveT);if(dirty.size)flush()};
 addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushNow()});
 
+/* ---------- giriş / hesaplar ---------- */
+const SALT='egitim-koclugu:',COACH_DEF={user:'koc',hash:'32b4492d73b514002b7ade8e57d1a4a06d1d8d561499506fa9356759c4c64da1'};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const genPass=()=>{const A='abcdefghjkmnprstuvyz',D='23456789';let p='';for(let i=0;i<4;i++)p+=A[rnd(A.length)];p=p[0].toUpperCase()+p.slice(1);for(let i=0;i<4;i++)p+=D[rnd(D.length)];return p};
+const genStrong=()=>{const A='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';const g=()=>[0,1,2,3].map(()=>A[rnd(A.length)]).join('');return'Koc-'+g()+'-'+g()};
+const slug=t=>String(t||'').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,24);
+const coachUser=()=>(ST.auth?.user||COACH_DEF.user);
+function uniqueUser(base,selfId){const taken=x=>x===coachUser()||Object.values(ST.stu).some(s=>s.id!==selfId&&s.acc?.user===x);const b=(!base||base==='yeni.ogrenci'||base==='ogrenci')?'ogrenci':base;let u=b==='ogrenci'?'ogrenci1':b,i=2;while(taken(u))u=b+(i++);return u}
+function ensureAcc(s){if(s.acc?.user&&s.acc?.pass)return false;s.acc={user:uniqueUser(slug(s.profile?.ad||s.name)||'ogrenci',s.id),pass:genPass(),auto:true};return true}
+function ensureAll(){for(const id of ST.order){const s=ST.stu[id];if(s&&ensureAcc(s))dirty.add(id)}lsSet()}
+const appUrl=()=>location.href.split('#')[0];
+const credText=s=>`Eğitim Koçluğu girişi\nÖğrenci: ${s.profile?.ad||s.name}\nAdres: ${appUrl()}\nKullanıcı adı: ${s.acc.user}\nŞifre: ${s.acc.pass}`;
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı, elle seç')}}
+function renderAcc(){const s=cur();if(!s||!s.acc||AUTH?.role!=='koc')return;$('#accBox').innerHTML=`<h3>Giriş bilgileri</h3><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(s.acc.user)}</b><span class="muted">Şifre</span><b>${esc(s.acc.pass)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Giriş bilgisini kopyala</button><button class="ghost sm" data-anew="${esc(s.id)}">Yeni şifre oluştur</button><a href="#hesaplar" class="muted" style="margin-left:auto">Tüm hesaplar →</a></div><p class="muted" style="margin:8px 0 0">Kullanıcı adı, ad soyad yazıldıkça kendiliğinden oluşur; Hesaplar bölümünden değiştirebilirsin.</p>`}
+R.profil=()=>renderAcc();
+R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><b style="font-family:ui-monospace,Menlo,monospace">${esc(s.acc.pass)}</b></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||AUTH?.role!=='koc')return;
+  if(b.dataset.acp){const s=ST.stu[b.dataset.acp];if(s)copyTxt(credText(s))}
+  if(b.dataset.anew){const s=ST.stu[b.dataset.anew];if(!s)return;s.acc.pass=genPass();touch(s.id);renderAcc();if(curView()==='hesaplar')R.hesaplar();toast('Yeni şifre oluşturuldu')}});
+document.addEventListener('change',e=>{const id=e.target.dataset?.au;if(!id)return;const s=ST.stu[id];const v=slug(e.target.value)||s.acc.user;if(v===coachUser()||Object.values(ST.stu).some(x=>x.id!==id&&x.acc?.user===v)){toast('Bu kullanıcı adı kullanılıyor');e.target.value=s.acc.user;return}s.acc.user=v;s.acc.auto=false;e.target.value=v;touch(id);toast('Kullanıcı adı güncellendi')});
+$('#accAll').onclick=()=>copyTxt(ST.order.map(id=>ST.stu[id]).filter(s=>s?.acc).map(credText).join('\n\n'));
+$('#cGen').onclick=()=>{$('#cPass').value=genStrong();$('#cMsg').textContent='Oluşturulan şifreyi not et, sonra "Koç hesabını kaydet"e dokun.'};
+$('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(p):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
+
+let AUTH=null;const AK='lgsKocluk.auth';
+try{AUTH=JSON.parse(sessionStorage.getItem(AK)||'null')}catch(e){}
+function applyRole(){document.body.classList.toggle('locked',!AUTH);document.body.dataset.role=AUTH?.role||'';if(!AUTH)return;
+  if(AUTH.role==='ogr'){if(!ST.stu[AUTH.sid]){logout();return}ST.cur=AUTH.sid;$('#who').textContent=(ST.stu[AUTH.sid].profile?.ad||ST.stu[AUTH.sid].name)}else $('#who').textContent='Koç';}
+function logout(){AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}$('#lPass').value='';applyRole();setTimeout(()=>$('#lUser').focus(),50)}
+$('#logout').onclick=()=>{flushNow();logout()};
+$('#lShow').onchange=e=>$('#lPass').type=e.target.checked?'text':'password';
+$('#lForm').onsubmit=async e=>{e.preventDefault();const u=$('#lUser').value.trim().toLocaleLowerCase('tr-TR'),p=$('#lPass').value;$('#lErr').textContent='';let a=null;
+  try{if(u===coachUser()&&await sha(p)===(ST.auth?.hash||COACH_DEF.hash))a={role:'koc'}}catch(err){$('#lErr').textContent='Bu tarayıcı güvenli girişi desteklemiyor.';return}
+  if(!a){const s=Object.values(ST.stu).find(s=>s.acc?.user===u&&s.acc?.pass===p.trim());if(s)a={role:'ogr',sid:s.id}}
+  if(!a){$('#lErr').textContent='Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
+  AUTH=a;try{sessionStorage.setItem(AK,JSON.stringify(a))}catch(err){}if(a.role==='koc'&&ST.order.length)ST.cur=ST.cur&&ST.stu[ST.cur]?ST.cur:ST.order[0];applyRole();renderSel();try{history.replaceState(null,'','#panel')}catch(err){}route();scrollTo(0,0)};
+
 /* ---------- boot ---------- */
 function boot(){const l=lsGet();if(l&&l.order?.length){ST=l;for(const id in ST.stu)norm(ST.stu[id])}else{const s=sample();ST={stu:{[s.id]:s},order:[s.id],cur:s.id}}
-  if(!ST.stu[ST.cur])ST.cur=ST.order[0];renderSel();if(location.hash&&location.hash!=='#panel'){try{history.replaceState(null,'','#panel')}catch(e){location.hash='panel'}}loadTimer();route();scrollTo(0,0);setSync('bu cihazda')}
+  if(!ST.stu[ST.cur])ST.cur=ST.order[0];ensureAll();applyRole();renderSel();if(location.hash&&location.hash!=='#panel'){try{history.replaceState(null,'','#panel')}catch(e){location.hash='panel'}}loadTimer();route();scrollTo(0,0);setSync('bu cihazda')}
 boot();
 (async()=>{try{const db=await claude.use('db');const user=await claude.use('user');const id=user?await user.id():null;if(!db||!id){setSync('yalnızca bu cihazda');return}
   const col=db.collection('data/users/'+id);const timer=setTimeout(()=>setSync('sunucuya ulaşılamadı, bu cihazda'),10000);
   const snap=await col.get();clearTimeout(timer);COL=col;
   if(snap.empty){ST.order.forEach(i=>dirty.add(i));await flush()}
-  else{const stu={},order=[];snap.docs.forEach(d=>{const v=d.data();if(v&&v.id){stu[v.id]=norm(JSON.parse(JSON.stringify(v)));order.push(v.id)}});
-    const prevOrder=ST.order.filter(i=>stu[i]);ST.stu=stu;ST.order=[...prevOrder,...order.filter(i=>!prevOrder.includes(i))];if(!stu[ST.cur])ST.cur=ST.order[0];lsSet();renderSel();route();setSync('✓ eşitlendi')}
+  else{const stu={},order=[];snap.docs.forEach(d=>{const v=d.data();if(d.id==='_auth'&&v){ST.auth={user:v.user,hash:v.hash};return}if(v&&v.id){stu[v.id]=norm(JSON.parse(JSON.stringify(v)));order.push(v.id)}});
+    const prevOrder=ST.order.filter(i=>stu[i]);ST.stu=stu;ST.order=[...prevOrder,...order.filter(i=>!prevOrder.includes(i))];if(!stu[ST.cur])ST.cur=ST.order[0];ensureAll();if(AUTH?.role==='ogr'){if(stu[AUTH.sid])ST.cur=AUTH.sid;else logout()}lsSet();renderSel();route();setSync('✓ eşitlendi')}
 }catch(e){setSync('yalnızca bu cihazda')}})();
 }
 </script>
