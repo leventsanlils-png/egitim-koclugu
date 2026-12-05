@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="app-version" content="2026-12-05.2">
+<meta name="app-version" content="2026-12-05.3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eğitim Koçluğu</title>
 <meta name="description" content="LGS 2027 öğrenci koçluğu ve takip uygulaması: hedef, deneme, soru takibi, Pomodoro, okuma ve okul notları.">
@@ -88,6 +88,8 @@ body.locked #login{display:flex}
 .lbox{width:min(100%,400px);background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px 22px;box-shadow:0 12px 40px rgba(29,36,64,.15)}
 .lbox h1{font-size:30px;margin:10px 0 4px}.lbox .err{color:#d6284c;font-weight:800;min-height:1.4em;margin:8px 0 0}
 .lbox label{display:block;margin-top:12px}
+.pinkbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;background:#ff5a7a;color:#fff;font-weight:800;text-decoration:none}
+.lnote{margin:14px 0 0;font-size:13px;color:var(--mute)}.lnote a{color:#2f6fd6;font-weight:800;overflow-wrap:anywhere}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
 .role{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:96px;padding:12px;border-radius:16px;background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:left}
 .role svg{width:26px;height:26px}.role b{font-family:Fredoka;font-size:17px}.role small{font-size:12px;font-weight:700;color:var(--mute)}
@@ -112,6 +114,7 @@ body[data-role=ogr] .coach{display:none!important}
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="lShow"> <span class="muted">Şifreyi göster</span></label>
     <p class="err" id="lErr" role="alert"></p>
     <button style="width:100%;margin-top:6px" id="lBtn">Giriş yap</button>
+    <p class="lnote" id="lNote" style="display:none">Öğrenciler kendi cihazlarından şu adresten girer:<br><a href="https://leventsanlils-png.github.io/egitim-koclugu/" target="_blank" rel="noopener">leventsanlils-png.github.io/egitim-koclugu/</a></p>
   </form>
 </div>
 <header>
@@ -418,6 +421,13 @@ body[data-role=ogr] .coach{display:none!important}
 
 <section class="view" id="v-hesaplar">
   <h2>Yönetici Paneli</h2>
+  <div class="card" id="moveCard" style="display:none;border:2px solid #2f6fd6;background:light-dark(#eef4ff,#18223a)">
+    <h3>Öğrencileri çevrimiçi sisteme taşı</h3>
+    <p style="margin:0 0 10px">Bu sürüm verileri yalnızca burada saklar. Öğrencilerin kendi telefon ve bilgisayarlarından girebilmesi için hesapları ortak sisteme taşı. Kullanıcı adları ve şifreler aynı kalır.</p>
+    <ol style="margin:0 0 12px;padding-left:20px"><li>Aşağıdaki butona dokun, çevrimiçi sistem açılır.</li><li>Orada <b>Yönetici girişi</b> ile gir; öğrenciler otomatik taşınır.</li></ol>
+    <a id="moveLink" class="pinkbtn" href="https://leventsanlils-png.github.io/egitim-koclugu/" target="_blank" rel="noopener">Öğrencileri taşı ve çevrimiçi sistemi aç →</a>
+    <p class="muted" id="moveInfo" style="margin:8px 0 0"></p>
+  </div>
   <p class="lead">Öğrenci hesaplarını buradan oluştur. Adı yazınca kullanıcı adı ve şifre kendiliğinden oluşur; istersen değiştirebilirsin. Öğrenci girişte yalnızca kendi sayfasını görür.</p>
   <div class="card" style="border:2px solid var(--acc)">
     <h3>1 · Yeni öğrenci hesabı oluştur</h3>
@@ -739,7 +749,7 @@ $('#tips1').innerHTML=tcs(TIPS1,'#1f9d55');$('#tips2').innerHTML=tcs(TIPS2,'#2f6
 /* yedek */
 R.yedek=()=>{$('#yedekInfo').textContent=COL?'Veriler hesabına bağlı olarak saklanıyor; bu sayfayı açtığın her cihazda görürsün. Yine de ara sıra yedek almak iyi bir alışkanlık.':'Veriler şu an yalnızca bu tarayıcıda saklanıyor. Kaybolmaması için düzenli olarak yedek al.'};
 $('#exCopy').onclick=async()=>{const t=JSON.stringify({v:1,stu:ST.stu,order:ST.order});try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){$('#imTxt').value=t;$('#imTxt').select();toast('Kutudaki metni kopyala')}};
-$('#imBtn').onclick=()=>{try{const d=JSON.parse($('#imTxt').value);if(!d.stu)throw 0;for(const id in d.stu){ST.stu[id]=norm(d.stu[id]);if(!ST.order.includes(id))ST.order.push(id);dirty.add(id)}lsSet();flush();renderSel();toast('Yedek yüklendi');$('#imTxt').value=''}catch(e){toast('Geçersiz yedek metni')}};
+$('#imBtn').onclick=async()=>{if(CLOUD){let d;try{d=JSON.parse($('#imTxt').value);if(!d.stu)throw 0}catch(e){toast('Geçersiz yedek metni');return}if(AUTH?.role!=='koc')return;LOCAL0={stu:d.stu,order:d.order||Object.keys(d.stu)};Object.values(LOCAL0.stu).forEach(s=>delete s.sample);await migrateLocal();$('#imTxt').value='';return}try{const d=JSON.parse($('#imTxt').value);if(!d.stu)throw 0;for(const id in d.stu){ST.stu[id]=norm(d.stu[id]);if(!ST.order.includes(id))ST.order.push(id);dirty.add(id)}lsSet();flush();renderSel();toast('Yedek yüklendi');$('#imTxt').value=''}catch(e){toast('Geçersiz yedek metni')}};
 
 /* ---------- taslaklar (yarım kalan formlar) ---------- */
 const DRAFT=['dAd','dTar','bDers','bKay','bTar','bSure','bD','bY','kAd','kYaz','kBas','kBit','pgAd','pgSoru','pgBas','pgBit','nDers','nKonu','nSure','ntNew','azaltIn','artirIn'];
@@ -780,7 +790,7 @@ const credText=s=>`Eğitim Koçluğu girişi\nÖğrenci: ${s.profile?.ad||s.name
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı, elle seç')}}
 function renderAcc(){const s=cur();if(!s||!s.acc||AUTH?.role!=='koc')return;$('#accBox').innerHTML=`<h3>Giriş bilgileri</h3><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(s.acc.user)}</b><span class="muted">Şifre</span><b>${esc(s.acc.pass)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Giriş bilgisini kopyala</button><button class="ghost sm" data-anew="${esc(s.id)}">Yeni şifre oluştur</button><a href="#hesaplar" class="muted" style="margin-left:auto">Tüm hesaplar →</a></div><p class="muted" style="margin:8px 0 0">Kullanıcı adı, ad soyad yazıldıkça kendiliğinden oluşur; Hesaplar bölümünden değiştirebilirsin.</p>`}
 R.profil=()=>renderAcc();
-R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}"${CLOUD?' readonly title="Kullanıcı adı sonradan değiştirilemez"':''} autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><input value="${esc(s.acc.pass)}" data-ap="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px;font-family:ui-monospace,Menlo,monospace"></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser();if(!$('#naPass').value)$('#naPass').value=genPass()};
+R.hesaplar=()=>{if(!CLOUD){const list=ST.order.map(id=>ST.stu[id]).filter(s=>s?.acc?.user);$('#moveCard').style.display=list.length?'':'none';if(list.length){const stu={};list.forEach(s=>{const c=JSON.parse(JSON.stringify(s));delete c.sample;delete c.draft;stu[c.id]=c});const json=JSON.stringify({v:1,stu,order:list.map(s=>s.id)});const b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');$('#moveLink').href='https://leventsanlils-png.github.io/egitim-koclugu/#import='+b64;$('#moveInfo').textContent=list.length+' öğrenci taşınacak: '+list.map(s=>s.acc.user).join(', ')}}$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}"${CLOUD?' readonly title="Kullanıcı adı sonradan değiştirilemez"':''} autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><input value="${esc(s.acc.pass)}" data-ap="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px;font-family:ui-monospace,Menlo,monospace"></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser();if(!$('#naPass').value)$('#naPass').value=genPass()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||AUTH?.role!=='koc')return;
   if(b.dataset.acp){const s=ST.stu[b.dataset.acp];if(s)copyTxt(credText(s))}
   if(b.dataset.anew&&CLOUD){const s=ST.stu[b.dataset.anew];if(!s)return;b.disabled=true;const np=genPass();cloudSetPass(s,np).then(()=>{renderAcc();if(curView()==='hesaplar')R.hesaplar();toast('Yeni şifre oluşturuldu')}).catch(err=>toast('Şifre değiştirilemedi: '+(err.code||''))).finally(()=>b.disabled=false);return}
@@ -814,10 +824,12 @@ let LMODE='ogr';
 function setLMode(m){LMODE=m;$('#login').classList.toggle('koc',m==='koc');$$('.role').forEach(b=>{const on=b.dataset.role===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('#lBtn').textContent=m==='koc'?'Yönetici olarak gir':'Öğrenci olarak gir';$('#lErr').textContent='';$('#lPass').value='';$('#lUser').required=m!=='koc';setTimeout(()=>(m==='koc'?$('#lPass'):$('#lUser')).focus(),30);try{localStorage.setItem('lgsKocluk.lmode',m)}catch(e){}}
 $$('.role').forEach(b=>b.onclick=()=>setLMode(b.dataset.role));
 try{setLMode(localStorage.getItem('lgsKocluk.lmode')||'ogr')}catch(e){setLMode('ogr')}
+if(!CLOUD)$('#lNote').style.display='';
 $('#lShow').onchange=e=>$('#lPass').type=e.target.checked?'text':'password';
 $('#lForm').onsubmit=async e=>{e.preventDefault();const u=LMODE==='koc'?foldU(coachUser()):foldU($('#lUser').value),p=fold($('#lPass').value).toLowerCase();$('#lErr').textContent='';let a=null;if(CLOUD){await cloudLogin(u,p);return}
   try{if(u===foldU(coachUser())&&await sha(p)===(ST.auth?.hash||COACH_DEF.hash))a={role:'koc'}}catch(err){}
-  if(!a&&LMODE!=='koc'){const s=Object.values(ST.stu).find(s=>foldU(s.acc?.user)===u&&fold(s.acc?.pass).toLowerCase()===p);if(s)a={role:'ogr',sid:s.id}}
+  if(!a&&LMODE!=='koc'){const find=()=>Object.values(ST.stu).find(s=>foldU(s.acc?.user)===u&&fold(s.acc?.pass).toLowerCase()===p);if(!find()){$('#lBtn').disabled=true;await Promise.race([DBREADY,new Promise(r=>setTimeout(r,8000))]);$('#lBtn').disabled=false}const s2=find();if(s2)a={role:'ogr',sid:s2.id}}
+  if(!a&&LMODE!=='koc'&&false){const s=Object.values(ST.stu).find(s=>foldU(s.acc?.user)===u&&fold(s.acc?.pass).toLowerCase()===p);if(s)a={role:'ogr',sid:s.id}}
   if(!a){$('#lErr').textContent=LMODE==='koc'?'Yönetici şifresi hatalı. Harf ve rakamları kontrol et ("Şifreyi göster"i işaretleyip kontrol edebilirsin).':'Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
   AUTH=a;try{sessionStorage.setItem(AK,JSON.stringify(a))}catch(err){}if(a.role==='koc'&&ST.order.length)ST.cur=ST.cur&&ST.stu[ST.cur]?ST.cur:ST.order[0];applyRole();renderSel();try{history.replaceState(null,'','#panel')}catch(err){}route();scrollTo(0,0)};
 
@@ -832,7 +844,7 @@ $('#instBtn').onclick=async()=>{if(instEv){instEv.prompt();try{await instEv.user
 if('serviceWorker' in navigator&&window.top===window&&/^https:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* ---------- otomatik güncelleme ---------- */
-const APP_VER='2026-12-05.2';
+const APP_VER='2026-12-05.3';
 async function checkUpdate(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0]+(location.search?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APP_VER){flushNow();const k='lgsKocluk.reloaded';let n=0;try{n=+sessionStorage.getItem(k)||0}catch(e){}if(n<2){try{sessionStorage.setItem(k,n+1)}catch(e){}location.reload()}}}catch(e){}}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
@@ -877,26 +889,30 @@ async function cloudLogin(u,p){const btn=$('#lBtn');btn.disabled=true;$('#lErr')
     else{$('#lErr').textContent=msg(c);btn.disabled=false;return}}
   btn.disabled=false}
 async function migrateLocal(){const L=LOCAL0;if(!L||!L.order?.length)return;const todo=L.order.map(id=>L.stu?.[id]).filter(s=>s&&!s.sample&&s.acc?.user);
-  if(!todo.length){try{localStorage.removeItem(LS)}catch(e){}LOCAL0=null;return}
+  if(!todo.length){try{localStorage.removeItem(LS);localStorage.removeItem(IK)}catch(e){}LOCAL0=null;return}
   toast(todo.length+' öğrenci buluta taşınıyor…');let ok=0,dup=[],bad=[];
   for(const s0 of todo){if(Object.values(ST.stu).some(x=>x.acc?.user===s0.acc.user)){dup.push(s0.acc.user);continue}const s=norm(clean(s0));if(fbPass(s.acc.pass).length<6)s.acc.pass=genPass();
     try{await cloudCreate(s);ok++}catch(e){(e.code==='auth/email-already-in-use'?dup:bad).push(s0.acc.user)}}
-  if(!bad.length){try{localStorage.removeItem(LS)}catch(e){}LOCAL0=null}
+  if(!bad.length){try{localStorage.removeItem(LS);localStorage.removeItem(IK)}catch(e){}LOCAL0=null}
   toast(ok+' öğrenci buluta taşındı'+(dup.length?' · zaten var: '+dup.join(', '):'')+(bad.length?' · taşınamadı: '+bad.join(', '):''))}
-function bootCloud(){LOCAL0=lsGet();ST={stu:{},order:[],cur:null,auth:LOCAL0?.auth};AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}applyRole();renderSel();setSync('çevrimiçi mod');
+const IK='lgsKocluk.import';
+function readImport(){try{const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)/);if(m){let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';const d=JSON.parse(decodeURIComponent(escape(atob(b))));if(d&&d.stu){localStorage.setItem(IK,JSON.stringify(d));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}setTimeout(()=>{setLMode('koc');toast(Object.keys(d.stu).length+' öğrenci taşınmaya hazır. Yönetici olarak giriş yap.')},400)}}}catch(e){toast('Taşıma bağlantısı okunamadı')}
+  try{return JSON.parse(localStorage.getItem(IK)||'null')}catch(e){return null}}
+function bootCloud(){const IMP=readImport();LOCAL0=lsGet();if(IMP){LOCAL0=LOCAL0||{stu:{},order:[]};LOCAL0.order=LOCAL0.order||[];for(const id of IMP.order||Object.keys(IMP.stu)){const s=IMP.stu[id];if(s){delete s.sample;LOCAL0.stu['imp_'+id]=s;LOCAL0.order.push('imp_'+id)}}}ST={stu:{},order:[],cur:null,auth:LOCAL0?.auth};AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}applyRole();renderSel();setSync('çevrimiçi mod');
   initFB().then(()=>FB.auth.onAuthStateChanged(u=>{if(u){if(!AUTH||AUTH.uid!==u.uid)enterCloud(u)}else if(AUTH)cloudLogout()})).catch(()=>{$('#lErr').textContent='Sunucuya bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.'})}
 
 /* ---------- boot ---------- */
 function boot(){if(CLOUD){bootCloud();return}const l=lsGet();if(l&&l.order?.length){ST=l;for(const id in ST.stu)norm(ST.stu[id])}else{const s=sample();ST={stu:{[s.id]:s},order:[s.id],cur:s.id}}
   if(!ST.stu[ST.cur])ST.cur=ST.order[0];ensureAll();applyRole();renderSel();if(location.hash&&location.hash!=='#panel'){try{history.replaceState(null,'','#panel')}catch(e){location.hash='panel'}}loadTimer();route();scrollTo(0,0);setSync('bu cihazda')}
 boot();
-(async()=>{try{if(CLOUD)return;const db=await claude.use('db');const user=await claude.use('user');const id=user?await user.id():null;if(!db||!id){setSync('yalnızca bu cihazda');return}
+let dbDoneR;const DBREADY=new Promise(r=>dbDoneR=r);
+(async()=>{try{if(CLOUD)return;const db=await claude.use('db');const user=await claude.use('user');const id=user?await user.id():null;if(!db||!id){setSync('yalnızca bu cihazda');dbDoneR();return}
   const col=db.collection('data/users/'+id);const timer=setTimeout(()=>setSync('sunucuya ulaşılamadı, bu cihazda'),10000);
   const snap=await col.get();clearTimeout(timer);COL=col;
   if(snap.empty){ST.order.forEach(i=>dirty.add(i));await flush()}
   else{const stu={},order=[];snap.docs.forEach(d=>{const v=d.data();if(d.id==='_auth'&&v){ST.auth={user:v.user,hash:v.hash};return}if(v&&v.id){stu[v.id]=norm(JSON.parse(JSON.stringify(v)));order.push(v.id)}});
-    const prevOrder=ST.order.filter(i=>stu[i]);ST.stu=stu;ST.order=[...prevOrder,...order.filter(i=>!prevOrder.includes(i))];if(!stu[ST.cur])ST.cur=ST.order[0];ensureAll();if(AUTH?.role==='ogr'){if(stu[AUTH.sid])ST.cur=AUTH.sid;else logout()}lsSet();renderSel();route();setSync('✓ eşitlendi')}
-}catch(e){setSync('yalnızca bu cihazda')}})();
+    const prevOrder=ST.order.filter(i=>stu[i]);ST.stu=stu;ST.order=[...prevOrder,...order.filter(i=>!prevOrder.includes(i))];if(!stu[ST.cur])ST.cur=ST.order[0];ensureAll();if(AUTH?.role==='ogr'){if(stu[AUTH.sid])ST.cur=AUTH.sid;else logout()}lsSet();renderSel();route();setSync('✓ eşitlendi')}dbDoneR();
+}catch(e){setSync('yalnızca bu cihazda');dbDoneR()}})();
 }
 </script>
 </body>
