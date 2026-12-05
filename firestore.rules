@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Yönetici (koç) hesabı
+    function isCoach() {
+      return request.auth != null && request.auth.token.email == 'koc@egitim-koclugu.app';
+    }
+    function isSelf(sid) {
+      return request.auth != null && request.auth.uid == sid;
+    }
+    // Her öğrenci kaydı: belge kimliği = öğrencinin giriş kimliği (uid)
+    match /students/{sid} {
+      allow read: if isCoach() || isSelf(sid);
+      allow create, delete: if isCoach();
+      // Öğrenci kendi verisini günceller ama kullanıcı adı / şifre bilgisini değiştiremez
+      allow update: if isCoach() || (isSelf(sid) && request.resource.data.acc == resource.data.acc);
+    }
+    // Yönetici ayarları
+    match /meta/{doc} {
+      allow read, write: if isCoach();
+    }
+  }
+}

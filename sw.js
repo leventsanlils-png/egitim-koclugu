@@ -1,6 +1,6 @@
 /* Eğitim Koçluğu – service worker
    Önce ağ: her açılışta en güncel sürüm gelir; internet yoksa son kaydedilen kopya açılır. */
-const CACHE = 'egitim-koclugu-v2026-12-05';
+const CACHE = 'egitim-koclugu-v2026-12-05b';
 const CORE = [
   './',
   './index.html',
@@ -8,7 +8,10 @@ const CORE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/favicon.svg',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './vendor/firebase/firebase-app-compat.js',
+  './vendor/firebase/firebase-auth-compat.js',
+  './vendor/firebase/firebase-firestore-compat.js'
 ];
 
 self.addEventListener('install', (event) => {

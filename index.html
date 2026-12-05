@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="app-version" content="2026-12-05.1">
+<meta name="app-version" content="2026-12-05.2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Eğitim Koçluğu</title>
 <meta name="description" content="LGS 2027 öğrenci koçluğu ve takip uygulaması: hedef, deneme, soru takibi, Pomodoro, okuma ve okul notları.">
@@ -531,13 +531,15 @@ function sample(){
 }
 let ST={stu:{},order:[],cur:null};
 const LS='lgsKocluk.v1';
+const CLOUD=(location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))||/[?&]cloud=1/.test(location.search);
+let LOCAL0=null;
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
-const lsSet=()=>{try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}};
+const lsSet=()=>{if(CLOUD)return;try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}};
 let DB=null,COL=null;const dirty=new Set();let saveT=null;
 const cur=()=>ST.stu[ST.cur];
 function norm(s){const b=blank(s.name||'Öğrenci');for(const k in b)if(s[k]==null)s[k]=b[k];s.goal.nets??={};s.goal.months??={};s.goal.azalt??=[];s.goal.artir??=[];return s}
-function touch(id=ST.cur){dirty.add(id);lsSet();if(!COL)setSync('✓ kaydedildi '+hm());clearTimeout(saveT);saveT=setTimeout(flush,900)}
-async function flush(){if(!COL){dirty.clear();return}const ids=[...dirty];dirty.clear();setSync('kaydediliyor…');try{for(const id of ids){if(id==='_auth'){await COL.doc('_auth').set({kind:'auth',...(ST.auth||{})});continue}const s=ST.stu[id];if(s)await COL.doc(id).set(JSON.parse(JSON.stringify(s)));else await COL.doc(id).delete()}setSync('✓ kaydedildi '+hm())}catch(e){setSync(e?.code==='quota_exceeded'?'kayıt alanı dolu':'yalnızca bu cihazda');ids.forEach(i=>dirty.add(i))}}
+function touch(id=ST.cur){if(!id)return;dirty.add(id);lsSet();if(CLOUD){setSync('kaydediliyor…');clearTimeout(saveT);saveT=setTimeout(cloudFlush,700);return}if(!COL)setSync('✓ kaydedildi '+hm());clearTimeout(saveT);saveT=setTimeout(flush,900)}
+async function flush(){if(CLOUD)return cloudFlush();if(!COL){dirty.clear();return}const ids=[...dirty];dirty.clear();setSync('kaydediliyor…');try{for(const id of ids){if(id==='_auth'){await COL.doc('_auth').set({kind:'auth',...(ST.auth||{})});continue}const s=ST.stu[id];if(s)await COL.doc(id).set(JSON.parse(JSON.stringify(s)));else await COL.doc(id).delete()}setSync('✓ kaydedildi '+hm())}catch(e){setSync(e?.code==='quota_exceeded'?'kayıt alanı dolu':'yalnızca bu cihazda');ids.forEach(i=>dirty.add(i))}}
 const setSync=t=>{$('#sync').textContent='· '+t};
 const hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 
@@ -551,7 +553,7 @@ document.addEventListener('input',e=>{const p=e.target.dataset?.b;if(!p)return;s
 const VIEWS=[['panel','Panel'],['hesaplar','Yönetici Paneli'],['profil','Profil'],['hedef','Hedef'],['plan','Plan · Pomodoro'],['soru','Soru takip'],['deneme','Deneme'],['brans','Branş deneme'],['okuma','Okuma'],['notlar','Okul notları'],['aliskanlik','Çalışma alışkanlığı'],['konular','Konu dağılımı'],['taktikler','Taktikler'],['yedek','Yedek']];
 const COACH_V=['hesaplar','yedek'];
 $('#nav').innerHTML=VIEWS.map(([k,n])=>`<a href="#${k}" data-v="${k}"${COACH_V.includes(k)?' class="coach"':''}>${n}</a>`).join('')+'<a href="#hesaplar" class="addnav coach" id="navAdd">+ Öğrenci ekle</a>';
-function route(){if(!AUTH)return;const h=location.hash.slice(1);let v=VIEWS.some(x=>x[0]===h)?h:'panel';if(AUTH.role!=='koc'&&COACH_V.includes(v))v='panel';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));render(v);$(`#nav a[data-v="${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function route(){if(!AUTH)return;const h=location.hash.slice(1);let v=VIEWS.some(x=>x[0]===h)?h:'panel';if(AUTH.role!=='koc'&&COACH_V.includes(v))v='panel';if(!cur()&&!['hesaplar','taktikler','yedek'].includes(v))v=AUTH.role==='koc'?'hesaplar':'taktikler';$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v));render(v);$(`#nav a[data-v="${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 const curView=()=>{const h=location.hash.slice(1);return VIEWS.some(x=>x[0]===h)?h:'panel'};
 
@@ -560,7 +562,7 @@ function renderSel(){$('#stuSel').innerHTML=ST.order.map(id=>`<option value="${e
 $('#stuSel').onchange=e=>{snapDraft();ST.cur=e.target.value;try{localStorage.setItem(LS+'.cur',ST.cur)}catch(_){}lsSet();route()};
 const addStudent=()=>{const s=blank('Yeni öğrenci');ensureAcc(s);ST.stu[s.id]=s;ST.order.push(s.id);ST.cur=s.id;touch(s.id);renderSel();location.hash='profil';route();setTimeout(()=>$('#pAd').select(),50);toast('Yeni öğrenci eklendi, bilgilerini doldur')};
 const goAdd=e=>{e.preventDefault();if(location.hash!=='#hesaplar')location.hash='hesaplar';else route();setTimeout(()=>{$('#naAd').scrollIntoView({block:'center'});$('#naAd').focus()},120)};$('#navAdd').onclick=goAdd;$('#qaAdd').onclick=goAdd;$('#qaCd').onclick=e=>{e.preventDefault();$('#cdHero').scrollIntoView({behavior:'smooth',block:'start'})};
-let delArm=0;$('#delStu').onclick=e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Emin misin? Tekrar dokun';setTimeout(()=>e.target.textContent='Bu öğrenciyi sil',3000);return}const id=ST.cur;delete ST.stu[id];ST.order=ST.order.filter(x=>x!==id);if(!ST.order.length){const s=blank('Öğrenci 1');ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id)}ST.cur=ST.order[0];touch(id);renderSel();e.target.textContent='Bu öğrenciyi sil';location.hash='panel';route();toast('Öğrenci silindi')};
+let delArm=0;$('#delStu').onclick=async e=>{if(Date.now()-delArm>3000){delArm=Date.now();e.target.textContent='Emin misin? Tekrar dokun';setTimeout(()=>e.target.textContent='Bu öğrenciyi sil',3000);return}const id=ST.cur;if(CLOUD){e.target.disabled=true;try{await cloudDelete(ST.stu[id])}catch(err){toast('Silinemedi: '+(err.code||err.message||''))}e.target.disabled=false;e.target.textContent='Bu öğrenciyi sil';location.hash='hesaplar';return}delete ST.stu[id];ST.order=ST.order.filter(x=>x!==id);if(!ST.order.length){const s=blank('Öğrenci 1');ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id)}ST.cur=ST.order[0];touch(id);renderSel();e.target.textContent='Bu öğrenciyi sil';location.hash='panel';route();toast('Öğrenci silindi')};
 
 /* ---------- renderers ---------- */
 const R={};
@@ -778,40 +780,42 @@ const credText=s=>`Eğitim Koçluğu girişi\nÖğrenci: ${s.profile?.ad||s.name
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı, elle seç')}}
 function renderAcc(){const s=cur();if(!s||!s.acc||AUTH?.role!=='koc')return;$('#accBox').innerHTML=`<h3>Giriş bilgileri</h3><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(s.acc.user)}</b><span class="muted">Şifre</span><b>${esc(s.acc.pass)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Giriş bilgisini kopyala</button><button class="ghost sm" data-anew="${esc(s.id)}">Yeni şifre oluştur</button><a href="#hesaplar" class="muted" style="margin-left:auto">Tüm hesaplar →</a></div><p class="muted" style="margin:8px 0 0">Kullanıcı adı, ad soyad yazıldıkça kendiliğinden oluşur; Hesaplar bölümünden değiştirebilirsin.</p>`}
 R.profil=()=>renderAcc();
-R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><input value="${esc(s.acc.pass)}" data-ap="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px;font-family:ui-monospace,Menlo,monospace"></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser();if(!$('#naPass').value)$('#naPass').value=genPass()};
+R.hesaplar=()=>{$('#accList').innerHTML=ST.order.map(id=>{const s=ST.stu[id];if(!s?.acc)return'';return`<tr><td><b>${esc(s.profile?.ad||s.name)}</b></td><td><input value="${esc(s.acc.user)}" data-au="${esc(id)}"${CLOUD?' readonly title="Kullanıcı adı sonradan değiştirilemez"':''} autocapitalize="none" spellcheck="false" style="min-height:38px"></td><td><input value="${esc(s.acc.pass)}" data-ap="${esc(id)}" autocapitalize="none" spellcheck="false" style="min-height:38px;font-family:ui-monospace,Menlo,monospace"></td><td><div class="row"><button class="ghost sm" data-anew="${esc(id)}">Yeni şifre</button><button class="sm" data-acp="${esc(id)}">Kopyala</button></div></td></tr>`}).join('');$('#cUser').value=coachUser();if(!$('#naPass').value)$('#naPass').value=genPass()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||AUTH?.role!=='koc')return;
   if(b.dataset.acp){const s=ST.stu[b.dataset.acp];if(s)copyTxt(credText(s))}
+  if(b.dataset.anew&&CLOUD){const s=ST.stu[b.dataset.anew];if(!s)return;b.disabled=true;const np=genPass();cloudSetPass(s,np).then(()=>{renderAcc();if(curView()==='hesaplar')R.hesaplar();toast('Yeni şifre oluşturuldu')}).catch(err=>toast('Şifre değiştirilemedi: '+(err.code||''))).finally(()=>b.disabled=false);return}
   if(b.dataset.anew){const s=ST.stu[b.dataset.anew];if(!s)return;s.acc.pass=genPass();touch(s.id);renderAcc();if(curView()==='hesaplar')R.hesaplar();toast('Yeni şifre oluşturuldu')}});
-document.addEventListener('change',e=>{const id=e.target.dataset?.au;if(!id)return;const s=ST.stu[id];const v=slug(e.target.value)||s.acc.user;if(v===coachUser()||Object.values(ST.stu).some(x=>x.id!==id&&x.acc?.user===v)){toast('Bu kullanıcı adı kullanılıyor');e.target.value=s.acc.user;return}s.acc.user=v;s.acc.auto=false;e.target.value=v;touch(id);toast('Kullanıcı adı güncellendi')});
-document.addEventListener('change',e=>{const id=e.target.dataset?.ap;if(!id)return;const s=ST.stu[id];const v=e.target.value.trim();if(v.length<4){toast('Şifre en az 4 karakter olmalı');e.target.value=s.acc.pass;return}s.acc.pass=v;touch(id);toast('Şifre güncellendi')});
+document.addEventListener('change',e=>{const id=e.target.dataset?.au;if(!id)return;const s=ST.stu[id];if(CLOUD){e.target.value=s.acc.user;toast('Kullanıcı adı sonradan değiştirilemez');return}const v=slug(e.target.value)||s.acc.user;if(v===coachUser()||Object.values(ST.stu).some(x=>x.id!==id&&x.acc?.user===v)){toast('Bu kullanıcı adı kullanılıyor');e.target.value=s.acc.user;return}s.acc.user=v;s.acc.auto=false;e.target.value=v;touch(id);toast('Kullanıcı adı güncellendi')});
+document.addEventListener('change',e=>{const id=e.target.dataset?.ap;if(!id)return;const s=ST.stu[id];const v=e.target.value.trim();if(CLOUD){if(fbPass(v).length<6){toast('Şifre en az 6 karakter olmalı');e.target.value=s.acc.pass;return}cloudSetPass(s,v).then(()=>{renderAcc();toast('Şifre güncellendi')}).catch(err=>{e.target.value=s.acc.pass;toast('Şifre değiştirilemedi: '+(err.code||''))});return}if(v.length<4){toast('Şifre en az 4 karakter olmalı');e.target.value=s.acc.pass;return}s.acc.pass=v;touch(id);toast('Şifre güncellendi')});
 let naTouched=false;
 $('#naAd').addEventListener('input',()=>{if(!naTouched)$('#naUser').value=uniqueUser(slug($('#naAd').value)||'ogrenci',null)});
 $('#naUser').addEventListener('input',()=>naTouched=true);
 $('#naGen').onclick=()=>{$('#naPass').value=genPass()};
-$('#naBtn').onclick=()=>{const ad=$('#naAd').value.trim();if(!ad){toast('Önce öğrencinin adını yaz');$('#naAd').focus();return}
+$('#naBtn').onclick=async()=>{const ad=$('#naAd').value.trim();if(!ad){toast('Önce öğrencinin adını yaz');$('#naAd').focus();return}
   const u=slug($('#naUser').value)||uniqueUser(slug(ad)||'ogrenci',null),pw=$('#naPass').value.trim()||genPass();
   if(u===coachUser()||Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu kullanıcı adı kullanılıyor, başka bir ad yaz');$('#naUser').focus();return}
   if(pw.length<4){toast('Şifre en az 4 karakter olmalı');return}
-  const s=blank(ad);s.profile.sinif=$('#naSinif').value.trim();s.acc={user:u,pass:pw,auto:false};ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id);renderSel();
+  const s=blank(ad);s.profile.sinif=$('#naSinif').value.trim();s.acc={user:u,pass:pw,auto:false};
+  if(CLOUD){if(fbPass(pw).length<6){toast('Şifre en az 6 karakter olmalı');return}$('#naBtn').disabled=true;try{await cloudCreate(s)}catch(err){$('#naBtn').disabled=false;toast(err.code==='auth/email-already-in-use'?'Bu kullanıcı adı kullanılıyor, başka bir ad yaz':'Hesap oluşturulamadı: '+(err.code||err.message||''));return}$('#naBtn').disabled=false;ST.stu[s.id]=s;if(!ST.order.includes(s.id))ST.order.push(s.id);renderSel()}else{ST.stu[s.id]=s;ST.order.push(s.id);touch(s.id);renderSel()}
   $('#naRes').innerHTML=`<div class="tip" style="margin-top:12px"><b>✓ Hesap oluşturuldu: ${esc(ad)}</b><div class="cred"><span class="muted">Kullanıcı adı</span><b>${esc(u)}</b><span class="muted">Şifre</span><b>${esc(pw)}</b></div><div class="row"><button class="sm" data-acp="${esc(s.id)}">Öğrenciye göndermek için kopyala</button><button class="ghost sm" data-open="${esc(s.id)}">Profilini aç</button></div></div>`;
   ['#naAd','#naSinif','#naUser'].forEach(x=>$(x).value='');naTouched=false;$('#naPass').value=genPass();R.hesaplar();toast('Öğrenci hesabı oluşturuldu')};
 $('#naRes').addEventListener('click',e=>{const id=e.target.dataset.open;if(id){ST.cur=id;renderSel();location.hash='profil'}});
 $('#accAll').onclick=()=>copyTxt(ST.order.map(id=>ST.stu[id]).filter(s=>s?.acc).map(credText).join('\n\n'));
 $('#cGen').onclick=()=>{$('#cPass').value=genStrong();$('#cMsg').textContent='Oluşturulan şifreyi not et, sonra "Koç hesabını kaydet"e dokun.'};
-$('#cSave').onclick=async()=>{const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(fold(p).toLowerCase()):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
+$('#cSave').onclick=async()=>{if(CLOUD){const p=$('#cPass').value;if(fbPass(p).length<8){toast('Şifre en az 8 karakter olmalı');return}try{await FB.auth.currentUser.updatePassword(fbPass(p));$('#cPass').value='';$('#cMsg').textContent='Yönetici şifresi değiştirildi. Yeni şifreni not et.';toast('Şifre değiştirildi')}catch(err){$('#cMsg').textContent=err.code==='auth/requires-recent-login'?'Güvenlik için çıkış yapıp yeniden gir, sonra tekrar dene.':'Değiştirilemedi: '+(err.code||'')}return}const u=slug($('#cUser').value)||'koc',p=$('#cPass').value;if(Object.values(ST.stu).some(s=>s.acc?.user===u)){toast('Bu ad bir öğrencide kullanılıyor');return}if(p&&p.length<8){toast('Şifre en az 8 karakter olmalı');return}ST.auth={user:u,hash:p?await sha(fold(p).toLowerCase()):(ST.auth?.hash||COACH_DEF.hash)};$('#cPass').value='';dirty.add('_auth');lsSet();clearTimeout(saveT);saveT=setTimeout(flush,300);$('#cMsg').textContent='Koç hesabı kaydedildi.';toast('Koç hesabı kaydedildi')};
 
 let AUTH=null;const AK='lgsKocluk.auth';
 try{AUTH=JSON.parse(sessionStorage.getItem(AK)||'null')}catch(e){}
 function applyRole(){document.body.classList.toggle('locked',!AUTH);document.body.dataset.role=AUTH?.role||'';if(!AUTH)return;
   if(AUTH.role==='ogr'){if(!ST.stu[AUTH.sid]){logout();return}ST.cur=AUTH.sid;$('#who').textContent=(ST.stu[AUTH.sid].profile?.ad||ST.stu[AUTH.sid].name)}else $('#who').textContent='Yönetici';}
-function logout(){AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}$('#lPass').value='';applyRole();setTimeout(()=>$('#lUser').focus(),50)}
-$('#logout').onclick=()=>{flushNow();logout()};
+function logout(){if(CLOUD){cloudLogout();return}AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}$('#lPass').value='';applyRole();setTimeout(()=>$('#lUser').focus(),50)}
+$('#logout').onclick=async()=>{if(CLOUD){snapDraft();try{await cloudFlush()}catch(e){}cloudLogout();return}flushNow();logout()};
 let LMODE='ogr';
 function setLMode(m){LMODE=m;$('#login').classList.toggle('koc',m==='koc');$$('.role').forEach(b=>{const on=b.dataset.role===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('#lBtn').textContent=m==='koc'?'Yönetici olarak gir':'Öğrenci olarak gir';$('#lErr').textContent='';$('#lPass').value='';$('#lUser').required=m!=='koc';setTimeout(()=>(m==='koc'?$('#lPass'):$('#lUser')).focus(),30);try{localStorage.setItem('lgsKocluk.lmode',m)}catch(e){}}
 $$('.role').forEach(b=>b.onclick=()=>setLMode(b.dataset.role));
 try{setLMode(localStorage.getItem('lgsKocluk.lmode')||'ogr')}catch(e){setLMode('ogr')}
 $('#lShow').onchange=e=>$('#lPass').type=e.target.checked?'text':'password';
-$('#lForm').onsubmit=async e=>{e.preventDefault();const u=LMODE==='koc'?foldU(coachUser()):foldU($('#lUser').value),p=fold($('#lPass').value).toLowerCase();$('#lErr').textContent='';let a=null;
+$('#lForm').onsubmit=async e=>{e.preventDefault();const u=LMODE==='koc'?foldU(coachUser()):foldU($('#lUser').value),p=fold($('#lPass').value).toLowerCase();$('#lErr').textContent='';let a=null;if(CLOUD){await cloudLogin(u,p);return}
   try{if(u===foldU(coachUser())&&await sha(p)===(ST.auth?.hash||COACH_DEF.hash))a={role:'koc'}}catch(err){}
   if(!a&&LMODE!=='koc'){const s=Object.values(ST.stu).find(s=>foldU(s.acc?.user)===u&&fold(s.acc?.pass).toLowerCase()===p);if(s)a={role:'ogr',sid:s.id}}
   if(!a){$('#lErr').textContent=LMODE==='koc'?'Yönetici şifresi hatalı. Harf ve rakamları kontrol et ("Şifreyi göster"i işaretleyip kontrol edebilirsin).':'Kullanıcı adı veya şifre hatalı.';$('#lPass').select();return}
@@ -828,15 +832,65 @@ $('#instBtn').onclick=async()=>{if(instEv){instEv.prompt();try{await instEv.user
 if('serviceWorker' in navigator&&window.top===window&&/^https:/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
 /* ---------- otomatik güncelleme ---------- */
-const APP_VER='2026-12-05.1';
+const APP_VER='2026-12-05.2';
 async function checkUpdate(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0]+(location.search?'&':'?')+'v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APP_VER){flushNow();const k='lgsKocluk.reloaded';let n=0;try{n=+sessionStorage.getItem(k)||0}catch(e){}if(n<2){try{sessionStorage.setItem(k,n+1)}catch(e){}location.reload()}}}catch(e){}}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 
+/* ---------- bulut (Firebase) ---------- */
+const FB_CFG={"apiKey": "AIzaSyDaD_DgiDQLAcBl4Nu9NOOPlRCIPq4JI-w", "authDomain": "egitim-koclugu-429eb.firebaseapp.com", "projectId": "egitim-koclugu-429eb", "storageBucket": "egitim-koclugu-429eb.firebasestorage.app", "messagingSenderId": "1028603065424", "appId": "1:1028603065424:web:307508ecb0f13779100d55"};
+const EDOM='egitim-koclugu.app',COACH_EMAIL='koc@'+EDOM;
+const em=u=>u+'@'+EDOM,fbPass=p=>fold(p).toLowerCase();
+let FB=null,UNSUB=[],cfBusy=false;
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('yüklenemedi: '+src));document.head.appendChild(s)});
+async function initFB(){if(FB)return FB;const b='vendor/firebase/';await loadJs(b+'firebase-app-compat.js');await loadJs(b+'firebase-auth-compat.js');await loadJs(b+'firebase-firestore-compat.js');
+  const app=firebase.initializeApp(FB_CFG),app2=firebase.initializeApp(FB_CFG,'creator');const a2=app2.auth();try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+  FB={auth:app.auth(),db:app.firestore(),a2};return FB}
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function cloudCreate(s){const cred=await FB.a2.createUserWithEmailAndPassword(em(s.acc.user),fbPass(s.acc.pass));const id=cred.user.uid;try{await FB.a2.signOut()}catch(e){}
+  s.id=id;s.createdAt=s.createdAt||Date.now();delete s.sample;await FB.db.doc('students/'+id).set(clean(s));return id}
+async function cloudSetPass(s,np){const c=await FB.a2.signInWithEmailAndPassword(em(s.acc.user),fbPass(s.acc.pass));await c.user.updatePassword(fbPass(np));try{await FB.a2.signOut()}catch(e){}
+  s.acc={...s.acc,pass:np};await FB.db.doc('students/'+s.id).update({acc:clean(s.acc)})}
+async function cloudDelete(s){if(!s)return;try{const c=await FB.a2.signInWithEmailAndPassword(em(s.acc.user),fbPass(s.acc.pass));await c.user.delete()}catch(e){}try{await FB.a2.signOut()}catch(e){}
+  await FB.db.doc('students/'+s.id).delete();toast('Öğrenci silindi')}
+async function cloudFlush(){if(!FB||!AUTH)return;if(cfBusy){clearTimeout(saveT);saveT=setTimeout(cloudFlush,500);return}cfBusy=true;const ids=[...dirty].filter(i=>i!=='_auth');dirty.clear();
+  try{for(const id of ids){const s=ST.stu[id];if(!s)continue;if(AUTH.role==='ogr'&&id!==AUTH.uid)continue;await FB.db.doc('students/'+id).set(clean(s))}setSync('✓ kaydedildi '+hm())}
+  catch(e){ids.forEach(i=>dirty.add(i));setSync('kaydedilemedi, tekrar denenecek');clearTimeout(saveT);saveT=setTimeout(cloudFlush,5000)}finally{cfBusy=false}}
+function softRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;route()}
+function afterEnter(){applyRole();renderSel();try{history.replaceState(null,'','#panel')}catch(e){}route();scrollTo(0,0)}
+function enterCloud(user){const koc=user.email===COACH_EMAIL;UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];AUTH={role:koc?'koc':'ogr',sid:koc?null:user.uid,uid:user.uid};ST={stu:{},order:[],cur:null,auth:ST.auth};setSync('bağlanıyor…');let first=true;
+  const fail=err=>{setSync('bağlantı hatası');toast('Veriler alınamadı ('+(err.code||'hata')+')')};
+  if(koc){UNSUB.push(FB.db.collection('students').onSnapshot(snap=>{snap.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete ST.stu[id];return}if(ch.doc.metadata.hasPendingWrites||dirty.has(id))return;ST.stu[id]=norm({...clean(ch.doc.data()),id})});
+      ST.order=Object.keys(ST.stu).sort((a,b)=>(ST.stu[a].createdAt||0)-(ST.stu[b].createdAt||0));if(!ST.stu[ST.cur])ST.cur=ST.order[0]||null;setSync('✓ çevrimiçi');renderSel();
+      if(first){first=false;afterEnter();migrateLocal()}else softRender()},fail))}
+  else{UNSUB.push(FB.db.doc('students/'+user.uid).onSnapshot(d=>{if(!d.exists){toast('Hesap kaydın bulunamadı, koçunla görüş.');cloudLogout();return}
+      if(!d.metadata.hasPendingWrites&&!dirty.has(user.uid)){ST.stu={[user.uid]:norm({...clean(d.data()),id:user.uid})};ST.order=[user.uid];ST.cur=user.uid}setSync('✓ çevrimiçi');
+      if(first){first=false;afterEnter()}else softRender()},fail))}}
+function cloudLogout(){UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];clearTimeout(saveT);dirty.clear();ST={stu:{},order:[],cur:null,auth:ST.auth};AUTH=null;try{FB&&FB.auth.signOut()}catch(e){}
+  $('#lPass').value='';applyRole();renderSel();setSync('çevrimiçi mod');setTimeout(()=>(LMODE==='koc'?$('#lPass'):$('#lUser')).focus(),50)}
+async function cloudLogin(u,p){const btn=$('#lBtn');btn.disabled=true;$('#lErr').textContent='';
+  try{await initFB()}catch(e){$('#lErr').textContent='Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.';btn.disabled=false;return}
+  const email=LMODE==='koc'?COACH_EMAIL:em(u);
+  const msg=c=>/too-many/.test(c)?'Çok fazla hatalı deneme. Birkaç dakika bekleyip tekrar dene.':/network/.test(c)?'İnternet bağlantısı yok.':LMODE==='koc'?'Yönetici şifresi hatalı. Harf ve rakamları kontrol et ("Şifreyi göster"i işaretleyebilirsin).':'Kullanıcı adı veya şifre hatalı.';
+  if(!u&&LMODE!=='koc'){$('#lErr').textContent='Kullanıcı adını yaz.';btn.disabled=false;return}
+  try{await FB.auth.signInWithEmailAndPassword(email,p)}catch(err){const c=err.code||'';
+    if(LMODE==='koc'&&/invalid-credential|user-not-found|invalid-login|wrong-password/.test(c)&&await sha(p)===COACH_DEF.hash){try{await FB.auth.createUserWithEmailAndPassword(email,p)}catch(e2){$('#lErr').textContent=msg(e2.code||'');btn.disabled=false;return}}
+    else{$('#lErr').textContent=msg(c);btn.disabled=false;return}}
+  btn.disabled=false}
+async function migrateLocal(){const L=LOCAL0;if(!L||!L.order?.length)return;const todo=L.order.map(id=>L.stu?.[id]).filter(s=>s&&!s.sample&&s.acc?.user);
+  if(!todo.length){try{localStorage.removeItem(LS)}catch(e){}LOCAL0=null;return}
+  toast(todo.length+' öğrenci buluta taşınıyor…');let ok=0,dup=[],bad=[];
+  for(const s0 of todo){if(Object.values(ST.stu).some(x=>x.acc?.user===s0.acc.user)){dup.push(s0.acc.user);continue}const s=norm(clean(s0));if(fbPass(s.acc.pass).length<6)s.acc.pass=genPass();
+    try{await cloudCreate(s);ok++}catch(e){(e.code==='auth/email-already-in-use'?dup:bad).push(s0.acc.user)}}
+  if(!bad.length){try{localStorage.removeItem(LS)}catch(e){}LOCAL0=null}
+  toast(ok+' öğrenci buluta taşındı'+(dup.length?' · zaten var: '+dup.join(', '):'')+(bad.length?' · taşınamadı: '+bad.join(', '):''))}
+function bootCloud(){LOCAL0=lsGet();ST={stu:{},order:[],cur:null,auth:LOCAL0?.auth};AUTH=null;try{sessionStorage.removeItem(AK)}catch(e){}applyRole();renderSel();setSync('çevrimiçi mod');
+  initFB().then(()=>FB.auth.onAuthStateChanged(u=>{if(u){if(!AUTH||AUTH.uid!==u.uid)enterCloud(u)}else if(AUTH)cloudLogout()})).catch(()=>{$('#lErr').textContent='Sunucuya bağlanılamadı. İnternet bağlantını kontrol edip sayfayı yenile.'})}
+
 /* ---------- boot ---------- */
-function boot(){const l=lsGet();if(l&&l.order?.length){ST=l;for(const id in ST.stu)norm(ST.stu[id])}else{const s=sample();ST={stu:{[s.id]:s},order:[s.id],cur:s.id}}
+function boot(){if(CLOUD){bootCloud();return}const l=lsGet();if(l&&l.order?.length){ST=l;for(const id in ST.stu)norm(ST.stu[id])}else{const s=sample();ST={stu:{[s.id]:s},order:[s.id],cur:s.id}}
   if(!ST.stu[ST.cur])ST.cur=ST.order[0];ensureAll();applyRole();renderSel();if(location.hash&&location.hash!=='#panel'){try{history.replaceState(null,'','#panel')}catch(e){location.hash='panel'}}loadTimer();route();scrollTo(0,0);setSync('bu cihazda')}
 boot();
-(async()=>{try{const db=await claude.use('db');const user=await claude.use('user');const id=user?await user.id():null;if(!db||!id){setSync('yalnızca bu cihazda');return}
+(async()=>{try{if(CLOUD)return;const db=await claude.use('db');const user=await claude.use('user');const id=user?await user.id():null;if(!db||!id){setSync('yalnızca bu cihazda');return}
   const col=db.collection('data/users/'+id);const timer=setTimeout(()=>setSync('sunucuya ulaşılamadı, bu cihazda'),10000);
   const snap=await col.get();clearTimeout(timer);COL=col;
   if(snap.empty){ST.order.forEach(i=>dirty.add(i));await flush()}

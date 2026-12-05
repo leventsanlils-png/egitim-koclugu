@@ -46,9 +46,17 @@ Yüklenen uygulama internet yokken de açılır; yeni sürüm yayınlandığınd
 
 ## Veriler nerede saklanır?
 
-Veriler, uygulamanın açıldığı **tarayıcıda** (localStorage) saklanır ve her değişiklikte otomatik kaydedilir.
-Bu nedenle bir cihazda girilen veriler başka bir cihazda görünmez. Cihaz değiştirirken *Yedek* bölümündeki **kopyala / yükle** özelliğini kullanın.
-Öğrencilerin kendi cihazlarından ortak verilere ulaşması için ileride bir sunucu veritabanı (ör. Firebase) bağlanabilir.
+GitHub Pages sürümü (https://leventsanlils-png.github.io/egitim-koclugu/) verileri **Firebase** üzerinde (Google Cloud Firestore, Frankfurt) saklar:
+
+- Öğrenci hangi telefon, tablet ya da bilgisayardan girerse girsin kendi verilerini görür.
+- Yönetici tüm öğrencileri canlı olarak görür; öğrencinin girdiği soru ve denemeler anında yöneticiye gelir.
+- Her değişiklik otomatik kaydedilir.
+- Erişim, Firestore güvenlik kurallarıyla sınırlıdır: öğrenci yalnızca kendi kaydını okuyup yazabilir, kullanıcı adı ve şifre bilgisini değiştiremez. Tüm kayıtlara yalnızca yönetici hesabı erişir (`firestore.rules`).
+- Bir tarayıcıda daha önce yerel olarak girilmiş öğrenciler, yönetici o tarayıcıda ilk kez giriş yaptığında buluta otomatik taşınır.
+
+`index.html` içindeki Firebase yapılandırması (apiKey vb.) gizli bilgi değildir; web uygulamalarında herkese açık olması normaldir. Güvenliği güvenlik kuralları sağlar.
+
+Uygulama `file://` olarak ya da Claude içinde açıldığında bulut kullanılmaz; veriler o tarayıcıda saklanır.
 
 > Puan hesabı ağırlık katsayılarıyla (Türkçe, Matematik, Fen ×4; diğerleri ×1) yapılan bir **tahmindir**; resmî LGS puanı standart puan yöntemiyle hesaplanır.
 
@@ -56,6 +64,8 @@ Bu nedenle bir cihazda girilen veriler başka bir cihazda görünmez. Cihaz değ
 
 ```
 index.html               Uygulamanın tamamı (HTML, CSS, JavaScript tek dosyada)
+firestore.rules          Veritabanı güvenlik kuralları (Firebase konsolunda yayında olan kopya)
+vendor/firebase/         Firebase istemci kütüphanesi (v10.14.1, Apache-2.0)
 manifest.webmanifest     Cihaza yükleme bilgileri (ad, ikon, renkler, kısayollar)
 sw.js                    Çevrimdışı çalışma ve otomatik güncelleme
 icons/                   Uygulama ikonları
