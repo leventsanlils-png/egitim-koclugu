@@ -16,6 +16,7 @@ Bilgisayarda, tablette ve telefonda çalışır; cihaza uygulama olarak yüklene
 | Bölüm | Ne yapar? |
 |---|---|
 | **Panel** | LGS'ye (13 Haziran 2027) kalan gün, hızlı erişim butonları, deneme net/puan grafiği, haftalık soru özeti |
+| **Tüm çalışmalar** | Seçilen öğrencinin bütün çalışmaları tek ekranda: gün gün soru, deneme, branş, kitap, Pomodoro ve plan kayıtları; ders bazında doğruluk; son 7 gün / 30 gün / tümü |
 | **Yönetici Paneli** | Öğrenci hesabı oluşturma (kullanıcı adı ve şifre otomatik), şifre yenileme, tüm girişleri kopyalama |
 | **Profil** | Öğrenci bilgi formu ve koç notları |
 | **Hedef** | En iyi 100 lise (taban puan, yüzdelik dilim), hedef netler ve tahmini puan, aylık hedefler |
